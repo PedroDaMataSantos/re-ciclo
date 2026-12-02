@@ -1,6 +1,6 @@
 package br.educacao.senai.fatesg.reciclo.application.service;
 
-import br.educacao.senai.fatesg.reciclo.application.dto.ItemSolicitacaoResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.ItemSolicitacaoResponse;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.ItemSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Residuo;

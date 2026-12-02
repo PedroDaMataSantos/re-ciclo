@@ -1,4 +1,4 @@
-package br.educacao.senai.fatesg.reciclo.application.dto;
+package br.educacao.senai.fatesg.reciclo.application.dto.request;
 
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoSolicitacao;
 

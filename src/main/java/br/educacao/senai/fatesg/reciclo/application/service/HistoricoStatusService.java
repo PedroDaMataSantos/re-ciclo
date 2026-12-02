@@ -1,6 +1,6 @@
 package br.educacao.senai.fatesg.reciclo.application.service;
 
-import br.educacao.senai.fatesg.reciclo.application.dto.HistoricoStatusResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.HistoricoStatusResponse;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.HistoricoStatus;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Solicitacao;

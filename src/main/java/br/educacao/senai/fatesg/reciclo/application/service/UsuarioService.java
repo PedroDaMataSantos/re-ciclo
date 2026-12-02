@@ -1,7 +1,7 @@
 package br.educacao.senai.fatesg.reciclo.application.service;
 
-import br.educacao.senai.fatesg.reciclo.application.dto.UsuarioRequest;
-import br.educacao.senai.fatesg.reciclo.application.dto.UsuarioResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.request.UsuarioRequest;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.exception.BusinessConflictException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Usuario;

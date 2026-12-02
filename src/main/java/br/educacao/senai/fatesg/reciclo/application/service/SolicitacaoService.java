@@ -1,7 +1,7 @@
 package br.educacao.senai.fatesg.reciclo.application.service;
 
-import br.educacao.senai.fatesg.reciclo.application.dto.SolicitacaoRequest;
-import br.educacao.senai.fatesg.reciclo.application.dto.SolicitacaoResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.request.SolicitacaoRequest;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.SolicitacaoResponse;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.ItemSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.entity.PontoColeta;

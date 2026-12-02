@@ -1,4 +1,4 @@
-package br.educacao.senai.fatesg.reciclo.application.dto;
+package br.educacao.senai.fatesg.reciclo.application.dto.response;
 
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.StatusResiduo;
 

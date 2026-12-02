@@ -1,7 +1,7 @@
 package br.educacao.senai.fatesg.reciclo.application.service;
 
-import br.educacao.senai.fatesg.reciclo.application.dto.CategoriaRequest;
-import br.educacao.senai.fatesg.reciclo.application.dto.CategoriaResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.request.CategoriaRequest;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.CategoriaResponse;
 import br.educacao.senai.fatesg.reciclo.application.exception.BusinessConflictException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Categoria;
