@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface ItemSolicitacaoRepository extends JpaRepository<ItemSolicitacao, Long> {
     List<ItemSolicitacao> findBySolicitacao_IdOrderByIdAsc(Long solicitacaoId);
+
+    List<ItemSolicitacao> findByResiduo_IdOrderByIdAsc(Long residuoId);
 }

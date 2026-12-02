@@ -11,9 +11,17 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ResiduoRepository extends JpaRepository<Residuo, Long> {
+    List<Residuo> findAllByOrderByDataCadastroDesc();
+
     List<Residuo> findByUsuario_IdOrderByDataCadastroDesc(Long usuarioId);
 
     List<Residuo> findByUsuario_IdAndStatusOrderByNomeAsc(Long usuarioId, StatusResiduo status);
+
+    List<Residuo> findByCategoria_IdOrderByNomeAsc(Long categoriaId);
+
+    List<Residuo> findByNomeContainingIgnoreCaseOrderByNomeAsc(String nome);
+
+    List<Residuo> findByStatusOrderByDataCadastroDesc(StatusResiduo status);
 
     Optional<Residuo> findByIdAndUsuario_Id(Long id, Long usuarioId);
 
