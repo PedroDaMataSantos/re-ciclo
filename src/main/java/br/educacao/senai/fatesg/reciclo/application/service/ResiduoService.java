@@ -4,8 +4,10 @@ import br.educacao.senai.fatesg.reciclo.infrastructure.repository.CategoriaRepos
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.ResiduoRepository;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class ResiduoService {
     private final ResiduoRepository residuoRepository;
     private final UsuarioRepository usuarioRepository;

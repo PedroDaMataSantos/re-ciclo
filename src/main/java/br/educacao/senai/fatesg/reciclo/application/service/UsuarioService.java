@@ -7,10 +7,12 @@ import br.educacao.senai.fatesg.reciclo.domain.entity.Usuario;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
 @Service
+@Transactional
 
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
