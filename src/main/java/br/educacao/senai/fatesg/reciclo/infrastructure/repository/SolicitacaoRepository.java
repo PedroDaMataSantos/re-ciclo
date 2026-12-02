@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> {
-    List<Solicitacao> findByUsuario_IdOrderByDataSolicitacaoDesc(Integer usuarioId);
+    List<Solicitacao> findByUsuario_IdOrderByDataSolicitacaoDesc(Long usuarioId);
 
     List<Solicitacao> findByPontoColeta_IdAndStatusOrderByDataSolicitacaoDesc(
             Long pontoColetaId, StatusSolicitacao status);
@@ -28,5 +28,5 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> 
     List<Solicitacao> findByDataAgendadaBetweenOrderByDataSolicitacaoDesc(LocalDate inicio, LocalDate fim);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<Solicitacao> findForUpdateById(Integer id);
+    Optional<Solicitacao> findForUpdateById(Long id);
 }

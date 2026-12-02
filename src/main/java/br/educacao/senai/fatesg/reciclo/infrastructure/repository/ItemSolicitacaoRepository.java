@@ -6,5 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface ItemSolicitacaoRepository extends JpaRepository<ItemSolicitacao, Long> {
-    List<ItemSolicitacao> findBySolicitacao_IdOrderByIdAsc(Integer solicitacaoId);
+    List<ItemSolicitacao> findBySolicitacao_IdOrderByIdAsc(Long solicitacaoId);
 }

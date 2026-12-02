@@ -86,7 +86,7 @@ public class SolicitacaoService {
     }
 
     @Transactional(readOnly = true)
-    public List<SolicitacaoResponse> findByUsuarioId(Integer usuarioId) {
+    public List<SolicitacaoResponse> findByUsuarioId(Long usuarioId) {
         return solicitacaoRepository.findByUsuario_IdOrderByDataSolicitacaoDesc(usuarioId)
                 .stream()
                 .map(this::toResponse)

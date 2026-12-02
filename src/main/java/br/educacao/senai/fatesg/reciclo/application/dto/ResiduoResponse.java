@@ -10,7 +10,7 @@ public record ResiduoResponse(
         Long categoriaId,
         String nome,
         String descricao,
-        Integer quantidade,
+        Long quantidade,
         BigDecimal pesoKg,
         StatusResiduo status,
         LocalDateTime dataCadastro

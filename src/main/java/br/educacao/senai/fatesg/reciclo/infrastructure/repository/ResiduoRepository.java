@@ -11,13 +11,13 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ResiduoRepository extends JpaRepository<Residuo, Long> {
-    List<Residuo> findByUsuario_IdOrderByDataCadastroDesc(Integer usuarioId);
+    List<Residuo> findByUsuario_IdOrderByDataCadastroDesc(Long usuarioId);
 
-    List<Residuo> findByUsuario_IdAndStatusOrderByNomeAsc(Integer usuarioId, StatusResiduo status);
+    List<Residuo> findByUsuario_IdAndStatusOrderByNomeAsc(Long usuarioId, StatusResiduo status);
 
-    Optional<Residuo> findByIdAndUsuario_Id(Long id, Integer usuarioId);
+    Optional<Residuo> findByIdAndUsuario_Id(Long id, Long usuarioId);
 
     // Chamar dentro da mesma transação que grava o pedido e os itens.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    List<Residuo> findByIdInAndUsuario_IdOrderByIdAsc(Collection<Long> ids, Integer usuarioId);
+    List<Residuo> findByIdInAndUsuario_IdOrderByIdAsc(Collection<Long> ids, Long usuarioId);
 }

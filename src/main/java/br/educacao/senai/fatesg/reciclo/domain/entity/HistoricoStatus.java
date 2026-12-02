@@ -19,7 +19,7 @@ public class HistoricoStatus {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Setter(AccessLevel.NONE)
     @Column(name = "id_historico")
-    private Integer id;
+    private Long id;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "id_solicitacao",nullable = false)

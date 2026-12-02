@@ -23,7 +23,7 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Setter(AccessLevel.NONE)
     @Column(name = "id_usuario")
-    private Integer id;
+    private Long id;
 
     @NotBlank
     @Column(name = "nome", nullable = false,length = 100)

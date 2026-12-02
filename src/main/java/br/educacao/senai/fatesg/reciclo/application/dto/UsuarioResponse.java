@@ -5,7 +5,7 @@ import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
 import java.time.LocalDateTime;
 
 public record UsuarioResponse(
-        Integer id,
+        Long id,
         String nome,
         String email,
         String telefone,

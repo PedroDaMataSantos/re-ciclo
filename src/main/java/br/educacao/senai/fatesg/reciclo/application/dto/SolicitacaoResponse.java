@@ -7,8 +7,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record SolicitacaoResponse(
-        Integer id,
-        Integer usuarioId,
+        Long id,
+        Long usuarioId,
         Long pontoColetaId,
         TipoSolicitacao tipoSolicitacao,
         StatusSolicitacao status,

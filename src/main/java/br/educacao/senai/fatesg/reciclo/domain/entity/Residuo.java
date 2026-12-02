@@ -45,7 +45,7 @@ public class Residuo {
 
     @Positive
     @Column(name = "quantidade" , nullable = false)
-    private Integer quantidade;
+    private Long quantidade;
 
     // BigDecimal preserva o valor decimal do peso sem as aproximações de double.
     // NUMERIC(8,2) permite até 8 dígitos no total, com 2 casas decimais.
@@ -62,7 +62,7 @@ public class Residuo {
     @Column(name = "data_cadastro",nullable = false)
     private LocalDateTime dataCadastro;
 
-    public Residuo(Usuario usuario, Categoria categoria, String nome, String descricao, Integer quantidade, BigDecimal pesoKg, StatusResiduo status, LocalDateTime dataCadastro) {
+    public Residuo(Usuario usuario, Categoria categoria, String nome, String descricao, Long quantidade, BigDecimal pesoKg, StatusResiduo status, LocalDateTime dataCadastro) {
         this.usuario = usuario;
         this.categoria = categoria;
         this.nome = nome;
