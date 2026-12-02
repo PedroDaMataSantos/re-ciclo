@@ -2,6 +2,7 @@ package br.educacao.senai.fatesg.reciclo.application.service;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.UsuarioRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.UsuarioResponse;
+import br.educacao.senai.fatesg.reciclo.application.exception.BusinessConflictException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Usuario;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
@@ -117,10 +118,15 @@ public class UsuarioService {
 
 
     private Usuario toEntity(UsuarioRequest usuarioRequest) {
+        String senha = usuarioRequest.senha();
+        if (senha != null && !senha.isBlank() && senha.length() < 8) {
+            throw new BusinessConflictException("A senha deve ter pelo menos 8 caracteres.");
+        }
+
         return new Usuario(
                 usuarioRequest.nome(),
                 usuarioRequest.email(),
-                usuarioRequest.senha(),
+                senha,
                 usuarioRequest.telefone(),
                 TipoUsuario.CIDADAO,
                 LocalDateTime.now()
