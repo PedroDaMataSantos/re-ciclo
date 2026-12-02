@@ -27,26 +27,26 @@ public class Usuario {
 
     @NotBlank
     @Column(name = "nome", nullable = false,length = 100)
-    public String nome;
+    private String nome;
 
     @NotBlank
     @Column(name = "email", nullable = false,length = 100,unique = true)
-    public String email;
+    private String email;
 
     @NotBlank
     @Column(name = "senha", nullable = false,length = 100)
     private String senhaHash;
 
     @Column(name = "telefone",length = 15)
-    public String telefone;
+    private String telefone;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo", nullable = false, length = 20)
-    public TipoUsuario tipoUsuario;
+    private TipoUsuario tipoUsuario;
 
     @NotNull
     @Column(name = "data_cadastro", nullable = false)
-    public LocalDateTime dataCadastro;
+    private LocalDateTime dataCadastro;
 
     public Usuario(String nome, String email, String senhaHash, String telefone, TipoUsuario tipoUsuario, LocalDateTime dataCadastro) {
         this.nome = nome;

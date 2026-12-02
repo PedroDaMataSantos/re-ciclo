@@ -23,11 +23,11 @@ public class Categoria {
 
     @NotBlank
     @Column(name = "nome", nullable = false, length = 50 , unique = true)
-    public String nome;
+    private String nome;
 
     //Length padrão é 255 ja
     @Column(name = "descricao")
-    public String descricao;
+    private String descricao;
 
     public Categoria(String nome, String descricao) {
         this.nome = nome;
