@@ -25,7 +25,7 @@ public class Categoria {
     @Column(name = "nome", nullable = false, length = 50 , unique = true)
     public String nome;
 
-    //Lenght padrão é 255 ja
+    //Length padrão é 255 ja
     @Column(name = "descricao")
     public String descricao;
 
