@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import java.util.List;
 import java.util.Optional;
 
-public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Integer> {
+public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> {
     List<Solicitacao> findByUsuario_IdOrderByDataSolicitacaoDesc(Integer usuarioId);
 
     List<Solicitacao> findByPontoColeta_IdAndStatusOrderByDataSolicitacaoDesc(
