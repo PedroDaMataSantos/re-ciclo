@@ -112,7 +112,6 @@ public class UsuarioService {
         usuarioRepository.deleteById(id);
     }
 
-
     private Usuario toEntity(UsuarioRequest usuarioRequest) {
         String senha = usuarioRequest.senha();
         if (senha != null && !senha.isBlank() && senha.length() < 8) {
