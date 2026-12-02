@@ -16,8 +16,8 @@ import lombok.Setter;
 public class Categoria {
 
     @Id
-    @Setter(AccessLevel.NONE)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Setter(AccessLevel.NONE)
     @Column(name = "id_categoria")
     private Long id;
 
