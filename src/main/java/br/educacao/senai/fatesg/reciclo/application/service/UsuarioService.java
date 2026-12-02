@@ -50,7 +50,6 @@ public class UsuarioService {
     public UsuarioResponse updateByAdmin(Long id, UsuarioRequest usuarioRequest,TipoUsuario tipoUsuario) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Usuario não encontrado"));
-
         usuario.setNome(usuarioRequest.nome());
         usuario.setEmail(usuarioRequest.email());
         usuario.setTipoUsuario(tipoUsuario);
@@ -63,7 +62,6 @@ public class UsuarioService {
     public UsuarioResponse findById(Long id) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Usuario não existente"));
-
         return toResponse(usuario);
 
     }
@@ -72,7 +70,6 @@ public class UsuarioService {
     public UsuarioResponse findByEmail(String email) {
         Usuario usuario = usuarioRepository.findByEmail(email).
                 orElseThrow(() -> new NotFoundException("Email não existente"));
-
         return toResponse(usuario);
     }
 
@@ -109,7 +106,6 @@ public class UsuarioService {
     }
 
     public void delete(Long id) {
-
         if (!usuarioRepository.existsById(id)) {
             throw new NotFoundException("Usuario não encontrado");
         }
