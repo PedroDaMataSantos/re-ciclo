@@ -1,4 +1,10 @@
 package br.educacao.senai.fatesg.reciclo.repository;
 
-public interface ItemSolicitacaoRepository {
+import br.educacao.senai.fatesg.reciclo.entity.ItemSolicitacao;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface ItemSolicitacaoRepository extends JpaRepository<ItemSolicitacao, Long> {
+    List<ItemSolicitacao> findBySolicitacao_IdOrderByIdAsc(Integer solicitacaoId);
 }
