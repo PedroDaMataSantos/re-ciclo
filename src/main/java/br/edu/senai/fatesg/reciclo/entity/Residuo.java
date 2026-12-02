@@ -62,4 +62,15 @@ public class Residuo {
 
     @Column(name = "data_cadastro",nullable = false)
     private LocalDateTime dataCadastro;
+
+    public Residuo(Usuario usuario, Categoria categoria, String nome, String descricao, Integer quantidade, BigDecimal pesoKg, StatusResiduo status, LocalDateTime dataCadastro) {
+        this.usuario = usuario;
+        this.categoria = categoria;
+        this.nome = nome;
+        this.descricao = descricao;
+        this.quantidade = quantidade;
+        this.pesoKg = pesoKg;
+        this.status = status;
+        this.dataCadastro = dataCadastro;
+    }
 }
