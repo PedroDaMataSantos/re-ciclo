@@ -25,6 +25,8 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> 
 
     List<Solicitacao> findByDataAgendadaOrderByDataSolicitacaoDesc(LocalDate dataAgendada);
 
+    List<Solicitacao> findByDataAgendadaBetweenOrderByDataSolicitacaoDesc(LocalDate inicio, LocalDate fim);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Solicitacao> findForUpdateById(Integer id);
 }

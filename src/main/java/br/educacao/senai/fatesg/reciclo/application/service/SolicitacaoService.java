@@ -126,6 +126,14 @@ public class SolicitacaoService {
     }
 
     @Transactional(readOnly = true)
+    public List<SolicitacaoResponse> findByDataAgendadaBetween(LocalDate inicio, LocalDate fim) {
+        return solicitacaoRepository.findByDataAgendadaBetweenOrderByDataSolicitacaoDesc(inicio, fim)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<SolicitacaoResponse> findByPontoColetaIdAndStatus(Long pontoColetaId, StatusSolicitacao status) {
         return solicitacaoRepository.findByPontoColeta_IdAndStatusOrderByDataSolicitacaoDesc(pontoColetaId, status)
                 .stream()
