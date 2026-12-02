@@ -1,15 +1,12 @@
 package br.edu.senai.fatesg.reciclo.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -23,4 +20,24 @@ public class HistoricoStatus {
     @Setter(AccessLevel.NONE)
     @Column(name = "id_historico")
     private Integer id;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_solicitacao",nullable = false)
+    private Solicitacao solicitacao;
+
+    @Column(name = "status_anterior",length = 20)
+    private String statusAnterior;
+
+    @Column(name = "status_novo",length = 20,nullable = false)
+    private String statusNovo;
+
+    @Column(name = "data_alteracao",nullable = false)
+    private LocalDateTime dataAlteracao;
+
+    public HistoricoStatus(Solicitacao solicitacao, String statusAnterior, String statusNovo, LocalDateTime dataAlteracao) {
+        this.solicitacao = solicitacao;
+        this.statusAnterior = statusAnterior;
+        this.statusNovo = statusNovo;
+        this.dataAlteracao = dataAlteracao;
+    }
 }
