@@ -1,0 +1,321 @@
+package br.educacao.senai.fatesg.reciclo.desktop.ui;
+
+import br.educacao.senai.fatesg.reciclo.desktop.AppContext;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.HistoricoStatus;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.ItemSolicitacao;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.PontoColeta;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.Residuo;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.Solicitacao;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.Usuario;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.binding.Bindings;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DateCell;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+public final class SolicitacoesView extends VBox {
+    private record Detail(List<ItemSolicitacao> items, List<HistoricoStatus> history) {
+    }
+
+    private final Usuario user = AppContext.user();
+    private final boolean staff = AppContext.isStaff();
+    private final ObservableList<Solicitacao> rows = FXCollections.observableArrayList();
+    private final FilteredList<Solicitacao> filtered = new FilteredList<>(rows, s -> true);
+    private final TableView<Solicitacao> table = Tables.create("Nenhuma solicitação por aqui.");
+    private final ComboBox<Ui.Option> statusFilter = new ComboBox<>();
+    private final VBox detail = new VBox(14);
+    private final Map<Long, String> pointNames = new HashMap<>();
+    private final Map<Long, String> wasteNames = new HashMap<>();
+    private List<PontoColeta> points = List.of();
+    private List<Residuo> wastes = List.of();
+    private Long selectedId;
+    private boolean openFormOnLoad;
+
+    public SolicitacoesView(boolean openForm) {
+        this.openFormOnLoad = openForm;
+        getStyleClass().add("page");
+        setSpacing(20);
+        setPadding(new Insets(32, 40, 36, 40));
+
+        Button add = Ui.button("Nova solicitação", "btn-primary", () -> openForm());
+
+        statusFilter.getItems().addAll(
+                new Ui.Option("", "Todos os status"),
+                new Ui.Option("PENDENTE", "Pendente"),
+                new Ui.Option("AGENDADA", "Agendada"),
+                new Ui.Option("CONCLUIDA", "Concluída"),
+                new Ui.Option("CANCELADA", "Cancelada"));
+        statusFilter.getSelectionModel().selectFirst();
+        statusFilter.valueProperty().addListener((obs, old, now) -> {
+            String status = now == null ? "" : now.code();
+            filtered.setPredicate(s -> status.isEmpty() || status.equals(s.status()));
+        });
+
+        table.setItems(filtered);
+        table.getColumns().add(Tables.text("Nº", 60, s -> "#" + s.id()));
+        table.getColumns().add(Tables.text("Tipo", 90, s -> Fmt.label(s.tipoSolicitacao())));
+        table.getColumns().add(Tables.chip("Status", 120, Solicitacao::status));
+        table.getColumns().add(Tables.text("Ponto de coleta", 170, s -> pointNames.getOrDefault(s.pontoColetaId(), "—")));
+        table.getColumns().add(Tables.text("Agendada", 110, s -> Fmt.date(s.dataAgendada())));
+        table.getColumns().add(Tables.text("Criada em", 140, s -> Fmt.dateTime(s.dataSolicitacao())));
+        if (staff) {
+            table.getColumns().add(Tables.text("Usuário", 80, s -> "#" + s.usuarioId()));
+        }
+        table.getColumns().add(Tables.actions(110, null, this::delete));
+        table.getSelectionModel().selectedItemProperty().addListener((obs, old, now) -> showDetail(now));
+
+        VBox listCard = Ui.card(new HBox(12, statusFilter), table);
+        VBox.setVgrow(table, Priority.ALWAYS);
+        HBox.setHgrow(listCard, Priority.ALWAYS);
+
+        detail.getStyleClass().add("card");
+        detail.setPrefWidth(320);
+        detail.setMinWidth(320);
+        detail.setMaxWidth(320);
+        showDetail(null);
+
+        HBox body = new HBox(16, listCard, detail);
+        VBox.setVgrow(body, Priority.ALWAYS);
+
+        getChildren().addAll(
+                Ui.pageHeader("Solicitações", staff
+                        ? "Todas as solicitações de entrega e coleta."
+                        : "Suas entregas e coletas, do pedido à conclusão.", add),
+                body);
+        reload();
+    }
+
+    private void reload() {
+        Tasks.run(() -> AppContext.api().listarPontos(), list -> {
+            points = list;
+            pointNames.clear();
+            list.forEach(p -> pointNames.put(p.id(), p.nome()));
+            Tasks.run(() -> AppContext.api().listarResiduosDoUsuario(user.id()), owned -> {
+                wastes = owned;
+                wasteNames.clear();
+                owned.forEach(r -> wasteNames.put(r.id(), r.nome()));
+                Tasks.run(() -> staff
+                                ? AppContext.api().listarSolicitacoes()
+                                : AppContext.api().listarSolicitacoesDoUsuario(user.id()),
+                        requests -> {
+                            rows.setAll(requests);
+                            table.refresh();
+                            showDetail(table.getSelectionModel().getSelectedItem());
+                            if (openFormOnLoad) {
+                                openFormOnLoad = false;
+                                openForm();
+                            }
+                        }, this::fail);
+            }, this::fail);
+        }, this::fail);
+    }
+
+    private void fail(String message) {
+        Toast.show(message, true);
+    }
+
+    // ---- painel de detalhes ------------------------------------------------------------------
+
+    private void showDetail(Solicitacao request) {
+        if (request == null) {
+            selectedId = null;
+            detail.getChildren().setAll(
+                    Ui.text("Detalhes", "h3"),
+                    Ui.wrapped("Selecione uma solicitação para ver os resíduos e o histórico.", "muted"));
+            return;
+        }
+        selectedId = request.id();
+        Label chip = Ui.text(Fmt.label(request.status()), "chip", Fmt.chip(request.status()));
+        VBox info = new VBox(4,
+                Ui.text(Fmt.label(request.tipoSolicitacao()) + " em " + pointNames.getOrDefault(request.pontoColetaId(), "ponto não encontrado"), "muted"),
+                Ui.text("Agendada para " + Fmt.date(request.dataAgendada()), "muted"));
+        if (request.enderecoColeta() != null && !request.enderecoColeta().isBlank()) {
+            info.getChildren().add(Ui.wrapped("Endereço: " + request.enderecoColeta(), "muted"));
+        }
+        if (request.observacao() != null && !request.observacao().isBlank()) {
+            info.getChildren().add(Ui.wrapped("Observação: " + request.observacao(), "muted"));
+        }
+        detail.getChildren().setAll(
+                Ui.text("Solicitação #" + request.id(), "h3"), chip, info,
+                Ui.text("Carregando…", "muted"));
+
+        Long id = request.id();
+        Tasks.run(() -> new Detail(AppContext.api().listarItens(id), AppContext.api().listarHistorico(id)),
+                loaded -> {
+                    if (!Objects.equals(selectedId, id)) {
+                        return;
+                    }
+                    detail.getChildren().setAll(
+                            Ui.text("Solicitação #" + id, "h3"), chip, info,
+                            Ui.text("Resíduos", "field-label"), itemsList(loaded.items()),
+                            Ui.text("Histórico", "field-label"), historyList(loaded.history()));
+                },
+                message -> {
+                    if (Objects.equals(selectedId, id)) {
+                        detail.getChildren().setAll(Ui.text("Solicitação #" + id, "h3"), Ui.wrapped(message, "muted"));
+                    }
+                });
+    }
+
+    private VBox itemsList(List<ItemSolicitacao> items) {
+        VBox box = new VBox(4);
+        if (items.isEmpty()) {
+            box.getChildren().add(Ui.text("Nenhum resíduo vinculado.", "muted"));
+        }
+        for (ItemSolicitacao item : items) {
+            box.getChildren().add(Ui.wrapped("• " + wasteNames.getOrDefault(item.residuoId(), "Resíduo #" + item.residuoId()), "label"));
+        }
+        return box;
+    }
+
+    private VBox historyList(List<HistoricoStatus> history) {
+        VBox box = new VBox(6);
+        if (history.isEmpty()) {
+            box.getChildren().add(Ui.text("Sem mudanças de status.", "muted"));
+        }
+        for (HistoricoStatus entry : history) {
+            String from = entry.statusAnterior() == null ? "" : Fmt.label(entry.statusAnterior()) + " → ";
+            box.getChildren().add(Ui.wrapped(from + Fmt.label(entry.statusNovo()) + " · " + Fmt.dateTime(entry.dataAlteracao()), "muted", "small"));
+        }
+        return box;
+    }
+
+    // ---- ações -------------------------------------------------------------------------------
+
+    private void delete(Solicitacao request) {
+        if (!Dialogs.confirm("Excluir solicitação?",
+                "A solicitação #" + request.id() + " e seu histórico serão removidos. Isso não pode ser desfeito.", "Excluir", true)) {
+            return;
+        }
+        Tasks.runVoid(() -> AppContext.api().excluirSolicitacao(request.id()), () -> {
+            Toast.show("Solicitação excluída.", false);
+            reload();
+        }, this::fail);
+    }
+
+    private void openForm() {
+        Ui.Option pickup = new Ui.Option("COLETA", "Coleta no meu endereço");
+        Ui.Option dropoff = new Ui.Option("ENTREGA", "Entrega em um ponto de coleta");
+        ComboBox<Ui.Option> type = new ComboBox<>(FXCollections.observableArrayList(pickup, dropoff));
+        type.getSelectionModel().selectFirst();
+        type.setMaxWidth(Double.MAX_VALUE);
+
+        List<PontoColeta> activePoints = points.stream().filter(PontoColeta::ativo).toList();
+        ComboBox<PontoColeta> point = new ComboBox<>(FXCollections.observableArrayList(activePoints));
+        point.setPromptText("Escolha um ponto de coleta");
+        point.setMaxWidth(Double.MAX_VALUE);
+        point.setConverter(new StringConverter<PontoColeta>() {
+            @Override
+            public String toString(PontoColeta p) {
+                return p == null ? "" : p.nome() + " · " + p.cidade();
+            }
+
+            @Override
+            public PontoColeta fromString(String text) {
+                return null;
+            }
+        });
+
+        DatePicker date = new DatePicker();
+        date.setPromptText("dd/mm/aaaa");
+        date.setMaxWidth(Double.MAX_VALUE);
+        date.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                setDisable(empty || item.isBefore(LocalDate.now()));
+            }
+        });
+
+        TextField address = Ui.input("Rua e bairro da coleta");
+        VBox addressField = Ui.field("Endereço da coleta", address);
+        BooleanBinding isPickup = Bindings.createBooleanBinding(
+                () -> type.getValue() != null && "COLETA".equals(type.getValue().code()), type.valueProperty());
+        addressField.visibleProperty().bind(isPickup);
+        addressField.managedProperty().bind(isPickup);
+
+        TextArea notes = new TextArea();
+        notes.setPrefRowCount(2);
+        notes.setWrapText(true);
+        notes.setPromptText("Horário preferido, portaria, referência (opcional)");
+
+        List<CheckBox> checks = new ArrayList<>();
+        VBox wasteBox = new VBox(6);
+        wastes.stream().filter(r -> "DISPONIVEL".equals(r.status())).forEach(r -> {
+            CheckBox check = new CheckBox(r.nome() + " · " + r.quantidade() + " un · " + Fmt.weight(r.pesoKg()));
+            check.setUserData(r.id());
+            checks.add(check);
+            wasteBox.getChildren().add(check);
+        });
+        if (checks.isEmpty()) {
+            wasteBox.getChildren().add(Ui.wrapped("Você não tem resíduos disponíveis. Cadastre um resíduo antes de solicitar.", "muted"));
+        }
+        ScrollPane wasteScroll = new ScrollPane(wasteBox);
+        wasteScroll.setFitToWidth(true);
+        wasteScroll.setPrefHeight(130);
+        wasteScroll.setMaxHeight(130);
+        wasteScroll.setPadding(new Insets(10));
+
+        VBox body = new VBox(14,
+                Ui.field("Tipo", type),
+                Ui.field("Ponto de coleta", point),
+                Ui.field("Data", date),
+                addressField,
+                Ui.field("Resíduos", wasteScroll),
+                Ui.field("Observação", notes));
+
+        Dialogs.form("Nova solicitação", "Solicitar", body,
+                () -> {
+                    if (point.getValue() == null) {
+                        return "Escolha um ponto de coleta.";
+                    }
+                    if (isPickup.get() && date.getValue() == null) {
+                        return "Escolha a data da coleta.";
+                    }
+                    if (isPickup.get() && address.getText().isBlank()) {
+                        return "Informe o endereço da coleta.";
+                    }
+                    if (checks.stream().noneMatch(CheckBox::isSelected)) {
+                        return "Selecione ao menos um resíduo.";
+                    }
+                    return null;
+                },
+                () -> {
+                    boolean pickupChosen = isPickup.get();
+                    String typeCode = type.getValue().code();
+                    Long pointId = point.getValue().id();
+                    LocalDate when = date.getValue();
+                    String where = pickupChosen ? address.getText().trim() : null;
+                    String observation = notes.getText();
+                    List<Long> ids = checks.stream().filter(CheckBox::isSelected)
+                            .map(c -> (Long) c.getUserData()).toList();
+                    Tasks.run(() -> AppContext.api().criarSolicitacao(user.id(), pointId, typeCode, when, where, observation, ids),
+                            created -> {
+                                Toast.show("Solicitação criada.", false);
+                                reload();
+                            }, this::fail);
+                });
+    }
+}

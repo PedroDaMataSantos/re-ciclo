@@ -1,0 +1,59 @@
+package br.educacao.senai.fatesg.reciclo.desktop.api;
+
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.Categoria;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.HistoricoStatus;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.ItemSolicitacao;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.PontoColeta;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.Residuo;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.Solicitacao;
+import br.educacao.senai.fatesg.reciclo.desktop.model.Models.Usuario;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+/** Tudo o que o desktop precisa do servidor. Métodos bloqueiam: chame sempre via {@code Tasks}. */
+public interface RecicloApi {
+
+    Usuario criarUsuario(String nome, String email, String senha, String telefone);
+
+    Usuario buscarUsuarioPorEmail(String email);
+
+    Usuario atualizarUsuario(Long id, String nome, String email, String telefone);
+
+    List<Categoria> listarCategorias();
+
+    /** {@code id == null} cria; caso contrário atualiza. */
+    Categoria salvarCategoria(Long id, String nome, String descricao);
+
+    void excluirCategoria(Long id);
+
+    List<PontoColeta> listarPontos();
+
+    /** {@code id == null} cria; caso contrário atualiza. */
+    PontoColeta salvarPonto(Long id, String nome, String endereco, String cidade, String telefone,
+                            String horario, boolean ativo);
+
+    void excluirPonto(Long id);
+
+    List<Residuo> listarResiduosDoUsuario(Long usuarioId);
+
+    /** {@code id == null} cria; caso contrário atualiza. */
+    Residuo salvarResiduo(Long usuarioId, Long id, Long categoriaId, String nome, String descricao,
+                          Long quantidade, BigDecimal pesoKg);
+
+    void excluirResiduo(Long id);
+
+    List<Solicitacao> listarSolicitacoes();
+
+    List<Solicitacao> listarSolicitacoesDoUsuario(Long usuarioId);
+
+    Solicitacao criarSolicitacao(Long usuarioId, Long pontoColetaId, String tipoSolicitacao, LocalDate dataAgendada,
+                                 String enderecoColeta, String observacao, List<Long> residuoIds);
+
+    void excluirSolicitacao(Long id);
+
+    List<ItemSolicitacao> listarItens(Long solicitacaoId);
+
+    List<HistoricoStatus> listarHistorico(Long solicitacaoId);
+}
