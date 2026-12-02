@@ -8,8 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Entity
 @Getter
@@ -43,8 +43,8 @@ public class Solicitacao {
     @Column(name = "data_solicitacao", nullable = false)
     private LocalDateTime dataSolicitacao;
 
-    @Column(name = "data_agendada", nullable = false)
-    private Date dataAgendada;
+    @Column(name = "data_agendada")
+    private LocalDate dataAgendada;
 
     //A obrigatoriedade caso seja coleta sera implementada no Service
     @Column(name = "endereco_coleta", length = 200)
@@ -53,7 +53,7 @@ public class Solicitacao {
     @Column(name = "observacao")
     private String observacao;
 
-    public Solicitacao(Usuario usuario, PontoColeta pontoColeta, TipoSolicitacao tipoSolicitacao, StatusSolicitacao status, LocalDateTime dataSolicitacao, Date dataAgendada, String enderecoColeta, String observacao) {
+    public Solicitacao(Usuario usuario, PontoColeta pontoColeta, TipoSolicitacao tipoSolicitacao, StatusSolicitacao status, LocalDateTime dataSolicitacao, LocalDate dataAgendada, String enderecoColeta, String observacao) {
         this.usuario = usuario;
         this.pontoColeta = pontoColeta;
         this.tipoSolicitacao = tipoSolicitacao;
