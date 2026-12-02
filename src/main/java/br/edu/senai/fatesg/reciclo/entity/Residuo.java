@@ -1,10 +1,19 @@
 package br.edu.senai.fatesg.reciclo.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import br.edu.senai.fatesg.reciclo.enums.StatusResiduo;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -13,4 +22,44 @@ import lombok.Setter;
 @Table(name = "residuo")
 
 public class Residuo {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Setter(AccessLevel.NONE)
+    @Column(name = "id_residuo")
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_categoria", nullable = false)
+    private Categoria categoria;
+
+    @NotBlank
+    @Column(name = "nome", nullable = false, length = 100)
+    private String nome;
+
+    @Column(name = "descricao")
+    private String descricao;
+
+    @PositiveOrZero
+    @Column(name = "quantidade" , nullable = false)
+    private Integer quantidade;
+
+    // BigDecimal preserva o valor decimal do peso sem as aproximações de double.
+    // NUMERIC(8,2) permite até 8 dígitos no total, com 2 casas decimais.
+    @NotNull
+    @Positive
+    @Digits(integer = 6, fraction = 2)
+    @Column(name = "peso_kg", nullable = false, precision = 8, scale = 2)
+    private BigDecimal pesoKg;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20 , nullable = false)
+    private StatusResiduo status;
+
+    @Column(name = "data_cadastro",nullable = false)
+    private LocalDateTime dataCadastro;
 }
