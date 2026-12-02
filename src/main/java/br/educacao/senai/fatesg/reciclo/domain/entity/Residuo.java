@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -44,7 +43,7 @@ public class Residuo {
     @Column(name = "descricao")
     private String descricao;
 
-    @PositiveOrZero
+    @Positive
     @Column(name = "quantidade" , nullable = false)
     private Integer quantidade;
 
