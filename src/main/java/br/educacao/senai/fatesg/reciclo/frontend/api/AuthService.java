@@ -24,8 +24,4 @@ public final class AuthService {
     public Usuario register(String nome, String email, String senha, String telefone) {
         return api.criarUsuario(nome.trim(), email.trim(), senha, telefone == null ? null : telefone.trim());
     }
-
-    public void requestPasswordReset(String email) {
-        // TODO: chamar a rota de recuperação de senha quando o backend a oferecer.
-    }
 }

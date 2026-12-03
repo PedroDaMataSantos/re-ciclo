@@ -50,10 +50,6 @@ public final class Navigator {
         show(new RegisterView());
     }
 
-    public static void showForgotPassword() {
-        show(new ForgotPasswordView());
-    }
-
     public static void showShell() {
         show(new ShellView());
     }

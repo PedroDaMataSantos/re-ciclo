@@ -50,10 +50,7 @@ class AuthLayout extends HBox {
             categories.getChildren().add(Ui.text(name, "chip", "chip-brand"));
         }
 
-        String server = AppContext.demo()
-                ? "Modo demonstração: os dados ficam só na memória."
-                : "Servidor: " + AppContext.baseUrl();
-        Label foot = Ui.text(server, "brand-foot");
+        Label foot = Ui.text("Servidor: " + AppContext.baseUrl(), "brand-foot");
 
         VBox panel = new VBox(18,
                 Ui.text("Re-Ciclo", "brand-word"),
