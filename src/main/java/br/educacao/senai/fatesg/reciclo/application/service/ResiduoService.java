@@ -2,11 +2,13 @@ package br.educacao.senai.fatesg.reciclo.application.service;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.request.ResiduoRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.ResiduoResponse;
+import br.educacao.senai.fatesg.reciclo.application.exception.AccessLevelException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Categoria;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Residuo;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Usuario;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.StatusResiduo;
+import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.CategoriaRepository;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.ResiduoRepository;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.UsuarioRepository;
@@ -41,9 +43,8 @@ public class ResiduoService {
         return toResponse(residuoRepository.save(residuo));
     }
 
-    public ResiduoResponse update(Long id, ResiduoRequest request) {
-        Residuo residuo = residuoRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Resíduo não encontrado"));
+    public ResiduoResponse update(Long id, Long usuarioId, ResiduoRequest request) {
+        Residuo residuo = buscarResiduoDoUsuario(id, usuarioId);
 
         residuo.setCategoria(buscarCategoria(request.categoriaId()));
         residuo.setNome(request.nome());
@@ -55,21 +56,13 @@ public class ResiduoService {
     }
 
     @Transactional(readOnly = true)
-    public ResiduoResponse findById(Long id) {
-        Residuo residuo = residuoRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Resíduo não encontrado"));
-        return toResponse(residuo);
-    }
-
-    @Transactional(readOnly = true)
     public ResiduoResponse findByIdAndUsuarioId(Long id, Long usuarioId) {
-        Residuo residuo = residuoRepository.findByIdAndUsuario_Id(id, usuarioId)
-                .orElseThrow(() -> new NotFoundException("Resíduo não encontrado"));
-        return toResponse(residuo);
+        return toResponse(buscarResiduoDoUsuario(id, usuarioId));
     }
 
     @Transactional(readOnly = true)
-    public List<ResiduoResponse> findAll() {
+    public List<ResiduoResponse> findAll(TipoUsuario perfil) {
+        exigirAdministrador(perfil);
         return residuoRepository.findAllByOrderByDataCadastroDesc()
                 .stream()
                 .map(this::toResponse)
@@ -93,7 +86,8 @@ public class ResiduoService {
     }
 
     @Transactional(readOnly = true)
-    public List<ResiduoResponse> findByCategoriaId(Long categoriaId) {
+    public List<ResiduoResponse> findByCategoriaId(Long categoriaId, TipoUsuario perfil) {
+        exigirAdministrador(perfil);
         return residuoRepository.findByCategoria_IdOrderByNomeAsc(categoriaId)
                 .stream()
                 .map(this::toResponse)
@@ -101,7 +95,8 @@ public class ResiduoService {
     }
 
     @Transactional(readOnly = true)
-    public List<ResiduoResponse> findByNome(String nome) {
+    public List<ResiduoResponse> findByNome(String nome, TipoUsuario perfil) {
+        exigirAdministrador(perfil);
         return residuoRepository.findByNomeContainingIgnoreCaseOrderByNomeAsc(nome)
                 .stream()
                 .map(this::toResponse)
@@ -109,18 +104,27 @@ public class ResiduoService {
     }
 
     @Transactional(readOnly = true)
-    public List<ResiduoResponse> findByStatus(StatusResiduo status) {
+    public List<ResiduoResponse> findByStatus(StatusResiduo status, TipoUsuario perfil) {
+        exigirAdministrador(perfil);
         return residuoRepository.findByStatusOrderByDataCadastroDesc(status)
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
-    public void delete(Long id) {
-        if (!residuoRepository.existsById(id)) {
-            throw new NotFoundException("Resíduo não encontrado");
+    public void delete(Long id, Long usuarioId) {
+        residuoRepository.delete(buscarResiduoDoUsuario(id, usuarioId));
+    }
+
+    private Residuo buscarResiduoDoUsuario(Long id, Long usuarioId) {
+        return residuoRepository.findByIdAndUsuario_Id(id, usuarioId)
+                .orElseThrow(() -> new NotFoundException("Resíduo não encontrado"));
+    }
+
+    private void exigirAdministrador(TipoUsuario perfil) {
+        if (perfil != TipoUsuario.ADMIN) {
+            throw new AccessLevelException("Apenas administradores podem consultar resíduos de todos os usuários.");
         }
-        residuoRepository.deleteById(id);
     }
 
     private Categoria buscarCategoria(Long id) {
