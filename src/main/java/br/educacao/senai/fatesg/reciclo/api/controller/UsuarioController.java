@@ -5,11 +5,16 @@ import br.educacao.senai.fatesg.reciclo.application.dto.request.LoginRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.service.UsuarioService;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static br.educacao.senai.fatesg.reciclo.infrastructure.config.SessaoConfig.TIPO_USUARIO;
+import static br.educacao.senai.fatesg.reciclo.infrastructure.config.SessaoConfig.USUARIO_ID;
 
 @RestController
 @RequestMapping("/reciclo/usuario")
@@ -28,10 +33,36 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UsuarioResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<UsuarioResponse> login(@RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         return service.login(request)
-                .map(ResponseEntity::ok)
+                .map(usuario -> {
+                    HttpSession anterior = httpRequest.getSession(false);
+                    if (anterior != null) {
+                        anterior.invalidate();
+                    }
+                    HttpSession sessao = httpRequest.getSession();
+                    sessao.setAttribute(USUARIO_ID, usuario.id());
+                    sessao.setAttribute(TIPO_USUARIO, usuario.tipoUsuario());
+                    return ResponseEntity.ok(usuario);
+                })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+    }
+
+    @GetMapping("/me")
+    public UsuarioResponse meuPerfil(@SessionAttribute(USUARIO_ID) Long usuarioId) {
+        return service.findById(usuarioId);
+    }
+
+    @PutMapping("/me")
+    public UsuarioResponse atualizarMeuPerfil(@SessionAttribute(USUARIO_ID) Long usuarioId,
+                                             @RequestBody UsuarioRequest request) {
+        return service.update(usuarioId, request);
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(HttpSession sessao) {
+        sessao.invalidate();
     }
 
     @PostMapping("/admin")

@@ -108,6 +108,11 @@ public final class DemoRecicloApi implements RecicloApi {
     }
 
     @Override
+    public void logout() {
+        // O modo demo guarda os dados em memória e não usa sessão HTTP.
+    }
+
+    @Override
     public synchronized Usuario atualizarUsuario(Long id, String nome, String email, String telefone) {
         pause();
         for (int i = 0; i < usuarios.size(); i++) {

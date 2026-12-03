@@ -19,6 +19,8 @@ public interface RecicloApi {
 
     Usuario login(String email, String senha);
 
+    void logout();
+
     Usuario atualizarUsuario(Long id, String nome, String email, String telefone);
 
     List<Categoria> listarCategorias();

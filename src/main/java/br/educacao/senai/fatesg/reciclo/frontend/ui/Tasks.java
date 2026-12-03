@@ -1,5 +1,7 @@
 package br.educacao.senai.fatesg.reciclo.frontend.ui;
 
+import br.educacao.senai.fatesg.reciclo.frontend.AppContext;
+import br.educacao.senai.fatesg.reciclo.frontend.api.ApiException;
 import javafx.application.Platform;
 
 import java.util.concurrent.ExecutorService;
@@ -25,7 +27,15 @@ public final class Tasks {
                 Platform.runLater(() -> onSuccess.accept(result));
             } catch (RuntimeException e) {
                 String message = e.getMessage() == null ? "Erro inesperado." : e.getMessage();
-                Platform.runLater(() -> onFailure.accept(message));
+                Platform.runLater(() -> {
+                    if (e instanceof ApiException apiError && apiError.status() == 401 && AppContext.user() != null) {
+                        AppContext.setUser(null);
+                        Navigator.showLogin();
+                        Toast.show("Sua sessão terminou. Entre novamente.", true);
+                    } else {
+                        onFailure.accept(message);
+                    }
+                });
             }
         });
     }
