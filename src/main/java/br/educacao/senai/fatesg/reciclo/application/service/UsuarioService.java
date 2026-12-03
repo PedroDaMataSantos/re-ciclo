@@ -5,8 +5,10 @@ import br.educacao.senai.fatesg.reciclo.application.dto.request.LoginRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.exception.BusinessConflictException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
+import br.educacao.senai.fatesg.reciclo.domain.entity.PontoColeta;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Usuario;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
+import br.educacao.senai.fatesg.reciclo.infrastructure.repository.PontoColetaRepository;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,10 +24,13 @@ import java.util.Optional;
 
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
+    private final PontoColetaRepository pontoColetaRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PontoColetaRepository pontoColetaRepository,
+                          PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.pontoColetaRepository = pontoColetaRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -51,6 +56,7 @@ public class UsuarioService {
     public UsuarioResponse createByAdmin(UsuarioRequest usuarioRequest , TipoUsuario tipoUsuario) {
         Usuario usuario = toEntity(usuarioRequest);
         usuario.setTipoUsuario(tipoUsuario);
+        usuario.setPontoColeta(buscarPontoDoOperador(tipoUsuario, usuarioRequest.pontoColetaId()));
 
         return toResponse(usuarioRepository.save(usuario));
     }
@@ -72,6 +78,7 @@ public class UsuarioService {
         usuario.setNome(usuarioRequest.nome());
         usuario.setEmail(usuarioRequest.email());
         usuario.setTipoUsuario(tipoUsuario);
+        usuario.setPontoColeta(buscarPontoDoOperador(tipoUsuario, usuarioRequest.pontoColetaId()));
         usuario.setTelefone(usuarioRequest.telefone());
 
         return toResponse(usuarioRepository.save(usuario));
@@ -131,6 +138,17 @@ public class UsuarioService {
         usuarioRepository.deleteById(id);
     }
 
+    private PontoColeta buscarPontoDoOperador(TipoUsuario tipoUsuario, Long pontoColetaId) {
+        if (tipoUsuario != TipoUsuario.OPERADOR) {
+            return null;
+        }
+        if (pontoColetaId == null) {
+            throw new BusinessConflictException("Informe o ponto de coleta do operador.");
+        }
+        return pontoColetaRepository.findById(pontoColetaId)
+                .orElseThrow(() -> new NotFoundException("Ponto de coleta não encontrado"));
+    }
+
     private boolean excedeLimiteBcrypt(String senha) {
         return senha.getBytes(StandardCharsets.UTF_8).length > 72;
     }
@@ -161,7 +179,8 @@ public class UsuarioService {
                 usuario.getEmail(),
                 usuario.getTelefone(),
                 usuario.getTipoUsuario(),
-                usuario.getDataCadastro()
+                usuario.getDataCadastro(),
+                usuario.getPontoColeta() == null ? null : usuario.getPontoColeta().getId()
 
         );
     }

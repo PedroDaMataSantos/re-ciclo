@@ -10,6 +10,7 @@ public record UsuarioResponse(
         String email,
         String telefone,
         TipoUsuario tipoUsuario,
-        LocalDateTime dataCadastro
+        LocalDateTime dataCadastro,
+        Long pontoColetaId
 ) {
 }

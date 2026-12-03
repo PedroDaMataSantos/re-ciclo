@@ -14,6 +14,8 @@ import java.util.Optional;
 public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> {
     Optional<Solicitacao> findByIdAndUsuario_Id(Long id, Long usuarioId);
 
+    Optional<Solicitacao> findByIdAndPontoColeta_Id(Long id, Long pontoColetaId);
+
     List<Solicitacao> findByUsuario_IdOrderByDataSolicitacaoDesc(Long usuarioId);
 
     List<Solicitacao> findByPontoColeta_IdAndStatusOrderByDataSolicitacaoDesc(

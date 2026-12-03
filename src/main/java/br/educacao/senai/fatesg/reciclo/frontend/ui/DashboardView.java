@@ -30,7 +30,10 @@ public final class DashboardView extends ScrollPane {
 
         Button addWaste = Ui.button("Cadastrar resíduo", "btn-primary", () -> nav.go("residuos", true));
         Button addRequest = Ui.button("Nova solicitação", "btn-secondary", () -> nav.go("solicitacoes", true));
-        HBox actions = new HBox(10, addWaste, addRequest);
+        HBox actions = new HBox(10, addWaste);
+        if (!AppContext.isStaff()) {
+            actions.getChildren().add(addRequest);
+        }
 
         HBox stats = new HBox(16,
                 statCard("Resíduos disponíveis", availableValue, () -> nav.go("residuos", false)),

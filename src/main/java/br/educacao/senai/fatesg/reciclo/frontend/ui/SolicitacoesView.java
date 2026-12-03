@@ -54,7 +54,7 @@ public final class SolicitacoesView extends VBox {
     private boolean openFormOnLoad;
 
     public SolicitacoesView(boolean openForm) {
-        this.openFormOnLoad = openForm;
+        this.openFormOnLoad = openForm && !staff;
         getStyleClass().add("page");
         setSpacing(20);
         setPadding(new Insets(32, 40, 36, 40));
@@ -83,7 +83,9 @@ public final class SolicitacoesView extends VBox {
         if (staff) {
             table.getColumns().add(Tables.text("Usuário", 80, s -> "#" + s.usuarioId()));
         }
-        table.getColumns().add(Tables.actions(110, null, this::delete));
+        if (!"OPERADOR".equals(user.tipoUsuario())) {
+            table.getColumns().add(Tables.actions(110, null, this::delete));
+        }
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, now) -> showDetail(now));
 
         TextField numeroPedido = Ui.input("Número do pedido");
@@ -103,9 +105,11 @@ public final class SolicitacoesView extends VBox {
         VBox.setVgrow(body, Priority.ALWAYS);
 
         getChildren().addAll(
-                Ui.pageHeader("Solicitações", staff
+                Ui.pageHeader("Solicitações", "OPERADOR".equals(user.tipoUsuario())
+                        ? "Solicitações do seu ponto de coleta."
+                        : staff
                         ? "Todas as solicitações de entrega e coleta."
-                        : "Suas entregas e coletas, do pedido à conclusão.", add),
+                        : "Suas entregas e coletas, do pedido à conclusão.", staff ? null : add),
                 body);
         reload();
     }
@@ -139,7 +143,7 @@ public final class SolicitacoesView extends VBox {
                 wastes = owned;
                 wasteNames.clear();
                 owned.forEach(r -> wasteNames.put(r.id(), r.nome()));
-                Tasks.run(() -> "ADMIN".equals(user.tipoUsuario())
+                Tasks.run(() -> staff
                                 ? AppContext.api().listarSolicitacoes()
                                 : AppContext.api().listarSolicitacoesDoUsuario(user.id()),
                         requests -> {

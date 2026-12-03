@@ -44,6 +44,10 @@ public class Usuario {
     @Column(name = "tipo", nullable = false, length = 20)
     private TipoUsuario tipoUsuario;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_ponto")
+    private PontoColeta pontoColeta;
+
     @NotNull
     @Column(name = "data_cadastro", nullable = false)
     private LocalDateTime dataCadastro;

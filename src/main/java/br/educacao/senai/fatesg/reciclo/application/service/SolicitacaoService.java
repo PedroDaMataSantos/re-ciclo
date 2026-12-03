@@ -73,6 +73,10 @@ public class SolicitacaoService {
     public SolicitacaoResponse update(Long id, SolicitacaoRequest request, UsuarioResponse usuario) {
         Solicitacao solicitacao = buscarComAcesso(id, usuario);
 
+        if (usuario.tipoUsuario() == TipoUsuario.OPERADOR
+                && !usuario.pontoColetaId().equals(request.pontoColetaId())) {
+            throw new AccessLevelException("O operador não pode transferir a solicitação para outro ponto.");
+        }
         solicitacao.setPontoColeta(buscarPontoColeta(request.pontoColetaId()));
         solicitacao.setTipoSolicitacao(request.tipoSolicitacao());
         solicitacao.setDataAgendada(request.dataAgendada());
@@ -100,7 +104,13 @@ public class SolicitacaoService {
     }
 
     @Transactional(readOnly = true)
-    public List<SolicitacaoResponse> findAll() {
+    public List<SolicitacaoResponse> findAll(UsuarioResponse usuario) {
+        if (usuario.tipoUsuario() == TipoUsuario.OPERADOR) {
+            return findByPontoColetaId(pontoDoOperador(usuario));
+        }
+        if (usuario.tipoUsuario() != TipoUsuario.ADMIN) {
+            throw new AccessLevelException("Apenas administradores podem consultar todas as solicitações.");
+        }
         return solicitacaoRepository.findAll()
                 .stream()
                 .map(this::toResponse)
@@ -164,6 +174,9 @@ public class SolicitacaoService {
 
     // Só o dono ou um administrador pode excluir
     public void delete(Long id, UsuarioResponse usuario) {
+        if (usuario.tipoUsuario() == TipoUsuario.OPERADOR) {
+            throw new AccessLevelException("O operador não pode excluir solicitações.");
+        }
         solicitacaoRepository.delete(buscarComAcesso(id, usuario));
     }
 
@@ -181,8 +194,19 @@ public class SolicitacaoService {
             return solicitacaoRepository.findById(id)
                     .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
         }
+        if (usuario.tipoUsuario() == TipoUsuario.OPERADOR) {
+            return solicitacaoRepository.findByIdAndPontoColeta_Id(id, pontoDoOperador(usuario))
+                    .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+        }
         return solicitacaoRepository.findByIdAndUsuario_Id(id, usuario.id())
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+    }
+
+    private Long pontoDoOperador(UsuarioResponse usuario) {
+        if (usuario.pontoColetaId() == null) {
+            throw new AccessLevelException("O operador precisa estar vinculado a um ponto de coleta.");
+        }
+        return usuario.pontoColetaId();
     }
 
     private PontoColeta buscarPontoColeta(Long id) {

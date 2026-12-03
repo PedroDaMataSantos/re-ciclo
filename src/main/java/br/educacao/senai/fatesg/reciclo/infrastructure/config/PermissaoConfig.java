@@ -60,7 +60,8 @@ public class PermissaoConfig implements WebMvcConfigurer, HandlerInterceptor {
         boolean detalheDoPedido = "GET".equals(metodo) && rota.endsWith("/solicitacao");
         boolean consultaGeral = "GET".equals(metodo) && rota.startsWith("/reciclo/solicitacao")
                 && !rota.equals("/reciclo/solicitacao/usuario") && !rota.equals("/reciclo/solicitacao/{id}");
-        if ((gestaoUsuarios || consultaGeral || (rotaComplementar && !detalheDoPedido))
+        boolean listaDoOperador = rota.equals("/reciclo/solicitacao") && usuario.tipoUsuario() == TipoUsuario.OPERADOR;
+        if ((gestaoUsuarios || (consultaGeral && !listaDoOperador) || (rotaComplementar && !detalheDoPedido))
                 && usuario.tipoUsuario() != TipoUsuario.ADMIN) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             return false;

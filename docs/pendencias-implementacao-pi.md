@@ -17,9 +17,10 @@ Registrado em 03/12/2026 a partir da revisão do código e do enunciado geral do
 
 ## 3. Operador por ponto de coleta
 
-- [ ] Vincular a conta do operador a um ponto de coleta no banco e permitir configurar esse vínculo na gestão de contas.
-- [ ] Limitar no backend a lista, o detalhe e as ações do operador aos pedidos do ponto vinculado.
-- [ ] Confirmar que um operador atende pedidos do próprio ponto e recebe uma rejeição ao tentar acessar os de outro ponto.
+- [x] Vincular a conta do operador a um ponto de coleta no banco e permitir configurar esse vínculo pelas rotas administrativas de usuários.
+- [x] Limitar no backend a lista, o detalhe e a edição do operador aos pedidos do ponto vinculado.
+- [x] Verificar com repositório simulado que um operador acessa pedidos do próprio ponto e recebe uma rejeição ao tentar acessar os de outro ponto.
+- [ ] Demonstrar o fluxo com contas de operador e pontos de teste no Supabase.
 
 ## 4. Agendamento, conclusão, cancelamento e histórico
 

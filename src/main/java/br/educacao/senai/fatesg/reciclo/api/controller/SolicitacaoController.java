@@ -6,6 +6,7 @@ import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse
 import br.educacao.senai.fatesg.reciclo.application.service.SolicitacaoService;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.StatusSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoSolicitacao;
+import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -32,8 +33,8 @@ public class SolicitacaoController {
     }
 
     @GetMapping
-    public List<SolicitacaoResponse> findAll() {
-        return service.findAll();
+    public List<SolicitacaoResponse> findAll(@RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.findAll(usuario);
     }
 
     @GetMapping("/{id}")
@@ -43,6 +44,9 @@ public class SolicitacaoController {
 
     @GetMapping("/usuario")
     public List<SolicitacaoResponse> findByUsuarioId(@RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        if (usuario.tipoUsuario() == TipoUsuario.OPERADOR) {
+            return service.findAll(usuario);
+        }
         return service.findByUsuarioId(usuario.id());
     }
 
