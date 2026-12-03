@@ -1,26 +1,45 @@
 package br.educacao.senai.fatesg.reciclo.application.service;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.request.UsuarioRequest;
+import br.educacao.senai.fatesg.reciclo.application.dto.request.LoginRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.exception.BusinessConflictException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Usuario;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
 
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<UsuarioResponse> login(LoginRequest request) {
+        if (request.email() == null || request.email().isBlank()
+                || request.senha() == null || request.senha().isBlank()
+                || excedeLimiteBcrypt(request.senha())) {
+            return Optional.empty();
+        }
+
+        return usuarioRepository.findByEmail(request.email().trim())
+                .filter(usuario -> passwordEncoder.matches(request.senha(), usuario.getSenhaHash()))
+                .map(this::toResponse);
     }
 
     public UsuarioResponse create(UsuarioRequest usuarioRequest) {
@@ -112,16 +131,23 @@ public class UsuarioService {
         usuarioRepository.deleteById(id);
     }
 
+    private boolean excedeLimiteBcrypt(String senha) {
+        return senha.getBytes(StandardCharsets.UTF_8).length > 72;
+    }
+
     private Usuario toEntity(UsuarioRequest usuarioRequest) {
         String senha = usuarioRequest.senha();
-        if (senha != null && !senha.isBlank() && senha.length() < 8) {
+        if (senha == null || senha.isBlank() || senha.length() < 8) {
             throw new BusinessConflictException("A senha deve ter pelo menos 8 caracteres.");
+        }
+        if (excedeLimiteBcrypt(senha)) {
+            throw new BusinessConflictException("A senha deve ter no máximo 72 bytes em UTF-8.");
         }
 
         return new Usuario(
                 usuarioRequest.nome(),
                 usuarioRequest.email(),
-                senha,
+                passwordEncoder.encode(senha),
                 usuarioRequest.telefone(),
                 TipoUsuario.CIDADAO,
                 LocalDateTime.now()

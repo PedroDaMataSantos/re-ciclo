@@ -1,10 +1,12 @@
 package br.educacao.senai.fatesg.reciclo.api.controller;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.request.UsuarioRequest;
+import br.educacao.senai.fatesg.reciclo.application.dto.request.LoginRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.service.UsuarioService;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +25,13 @@ public class UsuarioController {
     @ResponseStatus(HttpStatus.CREATED)
     public UsuarioResponse create(@RequestBody UsuarioRequest request) {
         return service.create(request);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<UsuarioResponse> login(@RequestBody LoginRequest request) {
+        return service.login(request)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }
 
     @PostMapping("/admin")
