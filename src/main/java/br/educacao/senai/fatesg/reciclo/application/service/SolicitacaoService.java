@@ -4,6 +4,7 @@ import br.educacao.senai.fatesg.reciclo.application.dto.request.SolicitacaoReque
 import br.educacao.senai.fatesg.reciclo.application.dto.response.SolicitacaoResponse;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.exception.AccessLevelException;
+import br.educacao.senai.fatesg.reciclo.application.exception.BusinessConflictException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.ItemSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.entity.PontoColeta;
@@ -11,6 +12,7 @@ import br.educacao.senai.fatesg.reciclo.domain.entity.Residuo;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Solicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Usuario;
 import br.educacao.senai.fatesg.reciclo.domain.estrutura.ArvoreSolicitacao;
+import br.educacao.senai.fatesg.reciclo.domain.enumeration.StatusResiduo;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.StatusSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
@@ -24,7 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @Transactional
@@ -53,19 +58,16 @@ public class SolicitacaoService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
         PontoColeta pontoColeta = buscarPontoColeta(request.pontoColetaId());
+        List<Residuo> residuos = validarAbertura(request, pontoColeta, usuarioId);
         Solicitacao solicitacao = solicitacaoRepository.save(toEntity(request, usuario, pontoColeta));
 
-        if (request.residuoIds() != null) {
-            // Só aceita resíduos do próprio cidadão
-            for (Long residuoId : request.residuoIds()) {
-                Residuo residuo = residuoRepository.findByIdAndUsuario_Id(residuoId, usuarioId)
-                        .orElseThrow(() -> new NotFoundException("Resíduo não encontrado"));
-                itemSolicitacaoRepository.save(new ItemSolicitacao(solicitacao, residuo));
-            }
+        for (Residuo residuo : residuos) {
+            itemSolicitacaoRepository.save(new ItemSolicitacao(solicitacao, residuo));
         }
 
         return toResponse(solicitacao);
     }
+
 
     // Só o dono ou um administrador pode atualizar
     public SolicitacaoResponse update(Long id, SolicitacaoRequest request, UsuarioResponse usuario) {
@@ -184,8 +186,45 @@ public class SolicitacaoService {
     }
 
     private PontoColeta buscarPontoColeta(Long id) {
+        if (id == null) {
+            throw new BusinessConflictException("Informe o ponto de coleta.");
+        }
         return pontoColetaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Ponto de coleta não encontrado"));
+    }
+
+    private List<Residuo> validarAbertura(SolicitacaoRequest request, PontoColeta pontoColeta, Long usuarioId) {
+        if (!pontoColeta.isAtivo()) {
+            throw new BusinessConflictException("O ponto de coleta está inativo.");
+        }
+        if (request.tipoSolicitacao() == null) {
+            throw new BusinessConflictException("Informe o tipo da solicitação.");
+        }
+        if (request.dataAgendada() != null && request.dataAgendada().isBefore(LocalDate.now())) {
+            throw new BusinessConflictException("A data agendada não pode estar no passado.");
+        }
+        if (request.tipoSolicitacao() == TipoSolicitacao.COLETA
+                && (request.enderecoColeta() == null || request.enderecoColeta().isBlank())) {
+            throw new BusinessConflictException("Informe o endereço da coleta.");
+        }
+        if (request.residuoIds() == null || request.residuoIds().isEmpty()) {
+            throw new BusinessConflictException("Selecione pelo menos um resíduo.");
+        }
+
+        List<Residuo> residuos = new ArrayList<>();
+        Set<Long> idsSelecionados = new HashSet<>();
+        for (Long residuoId : request.residuoIds()) {
+            if (residuoId == null || !idsSelecionados.add(residuoId)) {
+                throw new BusinessConflictException("Selecione resíduos válidos, sem repetir o mesmo resíduo.");
+            }
+            Residuo residuo = residuoRepository.findByIdAndUsuario_Id(residuoId, usuarioId)
+                    .orElseThrow(() -> new NotFoundException("Resíduo não encontrado"));
+            if (residuo.getStatus() != StatusResiduo.DISPONIVEL) {
+                throw new BusinessConflictException("Selecione apenas resíduos disponíveis.");
+            }
+            residuos.add(residuo);
+        }
+        return residuos;
     }
 
     private Solicitacao toEntity(SolicitacaoRequest request, Usuario usuario, PontoColeta pontoColeta) {

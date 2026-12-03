@@ -11,7 +11,7 @@ Registrado em 03/12/2026 a partir da revisão do código e do enunciado geral do
 
 ## 2. Validação e reserva na abertura do pedido
 
-- [ ] Validar na API se o ponto está ativo, se a data informada é válida, se uma coleta tem endereço e se há pelo menos um resíduo disponível do próprio cidadão. Reaproveitar a verificação de dono existente.
+- [x] Validar na API se o ponto está ativo, se a data informada é válida, se uma coleta tem endereço e se há pelo menos um resíduo disponível do próprio cidadão. Reaproveitar a verificação de dono existente.
 - [ ] Gravar o pedido, os itens e a reserva dos resíduos na mesma transação. Impedir que dois pedidos simultâneos reservem o mesmo resíduo.
 - [ ] Confirmar que uma abertura válida reserva os resíduos e que uma tentativa rejeitada não deixa pedido nem reserva parcial.
 
