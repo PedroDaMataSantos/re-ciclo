@@ -43,6 +43,7 @@ public class ResiduoService {
         return toResponse(residuoRepository.save(residuo));
     }
 
+    // Só o dono pode atualizar
     public ResiduoResponse update(Long id, Long usuarioId, ResiduoRequest request) {
         Residuo residuo = buscarResiduoDoUsuario(id, usuarioId);
 
@@ -55,11 +56,13 @@ public class ResiduoService {
         return toResponse(residuoRepository.save(residuo));
     }
 
+    // Só o dono pode consultar pelo ID
     @Transactional(readOnly = true)
     public ResiduoResponse findByIdAndUsuarioId(Long id, Long usuarioId) {
         return toResponse(buscarResiduoDoUsuario(id, usuarioId));
     }
 
+    // Só administradores podem listar todos os resíduos
     @Transactional(readOnly = true)
     public List<ResiduoResponse> findAll(TipoUsuario perfil) {
         exigirAdministrador(perfil);
@@ -85,6 +88,7 @@ public class ResiduoService {
                 .toList();
     }
 
+    // Só administradores podem consultar resíduos de todos os usuários por categoria
     @Transactional(readOnly = true)
     public List<ResiduoResponse> findByCategoriaId(Long categoriaId, TipoUsuario perfil) {
         exigirAdministrador(perfil);
@@ -112,6 +116,7 @@ public class ResiduoService {
                 .toList();
     }
 
+    // Só o dono pode excluir
     public void delete(Long id, Long usuarioId) {
         residuoRepository.delete(buscarResiduoDoUsuario(id, usuarioId));
     }
@@ -127,6 +132,7 @@ public class ResiduoService {
         }
     }
 
+    // Carrega a categoria que será associada ao resíduo
     private Categoria buscarCategoria(Long id) {
         return categoriaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Categoria não encontrada"));
