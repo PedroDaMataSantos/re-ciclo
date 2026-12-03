@@ -1,0 +1,34 @@
+# Re-Ciclo — Pendências de implementação do P.I.
+
+Registrado em 03/12/2026 a partir da revisão do código e do enunciado geral do Projeto Integrador. Esta lista guarda os quatro trabalhos de implementação escolhidos para continuar o projeto.
+
+## 1. Árvore no acompanhamento
+
+- [x] Consultar no banco os pedidos do cidadão e carregar os resultados em uma árvore AVL implementada em Java e indexada pelo número do pedido.
+- [x] Usar a árvore no `SolicitacaoService` para listar os pedidos e buscar um pedido pelo número. Disponibilizar a busca na tela de acompanhamento.
+- [x] Verificar com repositório simulado que a lista contém apenas pedidos do cidadão e que a busca encontra um pedido próprio e trata como ausente um pedido inexistente ou de outro cidadão.
+- [ ] Demonstrar a busca com JavaFX e PostgreSQL e atualizar o relatório de Estrutura de Dados II para descrever a AVL implementada.
+
+## 2. Validação e reserva na abertura do pedido
+
+- [ ] Validar na API se o ponto está ativo, se a data informada é válida, se uma coleta tem endereço e se há pelo menos um resíduo disponível do próprio cidadão. Reaproveitar a verificação de dono existente.
+- [ ] Gravar o pedido, os itens e a reserva dos resíduos na mesma transação. Impedir que dois pedidos simultâneos reservem o mesmo resíduo.
+- [ ] Confirmar que uma abertura válida reserva os resíduos e que uma tentativa rejeitada não deixa pedido nem reserva parcial.
+
+## 3. Operador por ponto de coleta
+
+- [ ] Vincular a conta do operador a um ponto de coleta no banco e permitir configurar esse vínculo na gestão de contas.
+- [ ] Limitar no backend a lista, o detalhe e as ações do operador aos pedidos do ponto vinculado.
+- [ ] Confirmar que um operador atende pedidos do próprio ponto e recebe uma rejeição ao tentar acessar os de outro ponto.
+
+## 4. Agendamento, conclusão, cancelamento e histórico
+
+- [ ] Adicionar ações na API e no JavaFX para agendar, concluir e cancelar. Implementar o fluxo `PENDENTE → AGENDADA → CONCLUIDA`, com cancelamento antes da conclusão. Usar cancelamento no lugar da exclusão pela tela.
+- [ ] Em cada mudança, gravar o histórico e atualizar os resíduos na mesma transação. Concluir marca os resíduos como descartados e cancelar libera os resíduos reservados.
+- [ ] Confirmar que a tela mostra a situação e o histórico, que um pedido concluído ou cancelado não muda mais e que o cancelamento permite usar o resíduo em outro pedido.
+
+## Referências
+
+- Enunciado geral do P.I. — `PI2026-2 ENG4-T1.pdf`, páginas 2 a 4.
+- Relatório Técnico de Estrutura de Dados II do Re-Ciclo, seção 2.
+- Relatório de Banco de Dados II do Grupo 04, regras RN04 a RN09.

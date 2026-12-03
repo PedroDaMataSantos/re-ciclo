@@ -52,6 +52,8 @@ public interface RecicloApi {
 
     List<Solicitacao> listarSolicitacoesDoUsuario(Long usuarioId);
 
+    Solicitacao buscarSolicitacao(Long id, Usuario usuario);
+
     Solicitacao criarSolicitacao(Long usuarioId, Long pontoColetaId, String tipoSolicitacao, LocalDate dataAgendada,
                                  String enderecoColeta, String observacao, List<Long> residuoIds);
 

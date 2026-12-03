@@ -86,7 +86,10 @@ public final class SolicitacoesView extends VBox {
         table.getColumns().add(Tables.actions(110, null, this::delete));
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, now) -> showDetail(now));
 
-        VBox listCard = Ui.card(new HBox(12, statusFilter), table);
+        TextField numeroPedido = Ui.input("Número do pedido");
+        Button buscar = Ui.button("Buscar", "btn-ghost", () -> buscarPorNumero(numeroPedido.getText()));
+        numeroPedido.setOnAction(evento -> buscar.fire());
+        VBox listCard = Ui.card(new HBox(12, statusFilter, numeroPedido, buscar), table);
         VBox.setVgrow(table, Priority.ALWAYS);
         HBox.setHgrow(listCard, Priority.ALWAYS);
 
@@ -105,6 +108,26 @@ public final class SolicitacoesView extends VBox {
                         : "Suas entregas e coletas, do pedido à conclusão.", add),
                 body);
         reload();
+    }
+
+    private void buscarPorNumero(String texto) {
+        Long numero;
+        try {
+            numero = Long.valueOf(texto.trim());
+            if (numero <= 0) {
+                fail("Informe um número de pedido válido.");
+                return;
+            }
+        } catch (NumberFormatException erro) {
+            fail("Informe um número de pedido válido.");
+            return;
+        }
+
+        Tasks.run(() -> AppContext.api().buscarSolicitacao(numero, user), pedido -> {
+            statusFilter.getSelectionModel().selectFirst();
+            table.getSelectionModel().clearSelection();
+            showDetail(pedido);
+        }, this::fail);
     }
 
     private void reload() {

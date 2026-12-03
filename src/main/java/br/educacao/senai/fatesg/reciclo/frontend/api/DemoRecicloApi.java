@@ -254,6 +254,16 @@ public final class DemoRecicloApi implements RecicloApi {
     }
 
     @Override
+    public synchronized Solicitacao buscarSolicitacao(Long id, Usuario usuario) {
+        pause();
+        return solicitacoes.stream()
+                .filter(s -> s.id().equals(id))
+                .filter(s -> "ADMIN".equals(usuario.tipoUsuario()) || s.usuarioId().equals(usuario.id()))
+                .findFirst()
+                .orElseThrow(() -> notFound("Solicitação não encontrada"));
+    }
+
+    @Override
     public synchronized Solicitacao criarSolicitacao(Long usuarioId, Long pontoColetaId, String tipoSolicitacao,
                                                      LocalDate dataAgendada, String enderecoColeta,
                                                      String observacao, List<Long> residuoIds) {

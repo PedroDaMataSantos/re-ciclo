@@ -174,6 +174,11 @@ public final class HttpRecicloApi implements RecicloApi {
     }
 
     @Override
+    public Solicitacao buscarSolicitacao(Long id, Usuario usuario) {
+        return call("GET", "/solicitacao/" + id, null, T_SOLICITACAO);
+    }
+
+    @Override
     public Solicitacao criarSolicitacao(Long usuarioId, Long pontoColetaId, String tipoSolicitacao,
                                         LocalDate dataAgendada, String enderecoColeta, String observacao,
                                         List<Long> residuoIds) {

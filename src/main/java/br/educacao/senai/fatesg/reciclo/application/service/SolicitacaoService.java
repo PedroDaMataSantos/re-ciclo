@@ -10,6 +10,7 @@ import br.educacao.senai.fatesg.reciclo.domain.entity.PontoColeta;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Residuo;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Solicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Usuario;
+import br.educacao.senai.fatesg.reciclo.domain.estrutura.ArvoreSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.StatusSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
@@ -82,6 +83,11 @@ public class SolicitacaoService {
     // Só o dono ou um administrador pode consultar pelo ID
     @Transactional(readOnly = true)
     public SolicitacaoResponse findById(Long id, UsuarioResponse usuario) {
+        if (usuario.tipoUsuario() == TipoUsuario.CIDADAO) {
+            return treeMap(usuario.id()).buscar(id)
+                    .map(this::toResponse)
+                    .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+        }
         return toResponse(buscarComAcesso(id, usuario));
     }
 
@@ -101,10 +107,18 @@ public class SolicitacaoService {
 
     @Transactional(readOnly = true)
     public List<SolicitacaoResponse> findByUsuarioId(Long usuarioId) {
-        return solicitacaoRepository.findByUsuario_IdOrderByDataSolicitacaoDesc(usuarioId)
-                .stream()
+        return treeMap(usuarioId).inOrder().stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    // A árvore recebe apenas os pedidos do usuário antes da listagem ou busca.
+    private ArvoreSolicitacao treeMap(Long usuarioId) {
+        ArvoreSolicitacao arvore = new ArvoreSolicitacao();
+        for (Solicitacao solicitacao : solicitacaoRepository.findByUsuario_IdOrderByDataSolicitacaoDesc(usuarioId)) {
+            arvore.inserir(solicitacao);
+        }
+        return arvore;
     }
 
     @Transactional(readOnly = true)
