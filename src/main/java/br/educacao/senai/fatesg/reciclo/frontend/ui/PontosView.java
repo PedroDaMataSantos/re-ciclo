@@ -16,7 +16,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public final class PontosView extends VBox {
-    private final boolean staff = AppContext.isStaff();
+    private final boolean administrador = "ADMIN".equals(AppContext.user().tipoUsuario());
     private final ObservableList<PontoColeta> rows = FXCollections.observableArrayList();
     private final FilteredList<PontoColeta> filtered = new FilteredList<>(rows, p -> true);
     private final TableView<PontoColeta> table = Tables.create("Nenhum ponto de coleta encontrado.");
@@ -29,7 +29,7 @@ public final class PontosView extends VBox {
         setPadding(new Insets(32, 40, 36, 40));
 
         Node action = null;
-        if (staff) {
+        if (administrador) {
             action = Ui.button("Cadastrar ponto", "btn-primary", () -> openForm(null));
         }
 
@@ -42,7 +42,7 @@ public final class PontosView extends VBox {
         search.textProperty().addListener((obs, old, now) -> applyFilter());
         statusFilter.valueProperty().addListener((obs, old, now) -> applyFilter());
         HBox toolbar = new HBox(12, search);
-        if (staff) {
+        if (administrador) {
             toolbar.getChildren().add(statusFilter);
         }
 
@@ -53,7 +53,7 @@ public final class PontosView extends VBox {
         table.getColumns().add(Tables.text("Horário", 170, p -> Fmt.dash(p.horario())));
         table.getColumns().add(Tables.text("Telefone", 120, p -> Fmt.dash(p.telefone())));
         table.getColumns().add(Tables.chip("Status", 100, p -> p.ativo() ? "ATIVO" : "INATIVO"));
-        if (staff) {
+        if (administrador) {
             table.getColumns().add(Tables.actions(170, this::openForm, this::delete));
         }
 
@@ -62,7 +62,7 @@ public final class PontosView extends VBox {
         VBox.setVgrow(table, Priority.ALWAYS);
 
         getChildren().addAll(
-                Ui.pageHeader("Pontos de coleta", staff
+                Ui.pageHeader("Pontos de coleta", administrador
                         ? "Gerencie onde os resíduos são entregues."
                         : "Onde você pode entregar seus resíduos.", action),
                 card);
@@ -86,7 +86,7 @@ public final class PontosView extends VBox {
 
     private void reload() {
         Tasks.run(() -> AppContext.api().listarPontos(),
-                list -> rows.setAll(staff ? list : list.stream().filter(PontoColeta::ativo).toList()),
+                list -> rows.setAll(administrador ? list : list.stream().filter(PontoColeta::ativo).toList()),
                 message -> Toast.show(message, true));
     }
 
