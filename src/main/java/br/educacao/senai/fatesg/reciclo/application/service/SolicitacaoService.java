@@ -114,15 +114,6 @@ public class SolicitacaoService {
                 .toList();
     }
 
-    // A árvore recebe apenas os pedidos do usuário antes da listagem ou busca.
-    private ArvoreSolicitacao treeMap(Long usuarioId) {
-        ArvoreSolicitacao arvore = new ArvoreSolicitacao();
-        for (Solicitacao solicitacao : solicitacaoRepository.findByUsuario_IdOrderByDataSolicitacaoDesc(usuarioId)) {
-            arvore.inserir(solicitacao);
-        }
-        return arvore;
-    }
-
     @Transactional(readOnly = true)
     public List<SolicitacaoResponse> findByPontoColetaId(Long pontoColetaId) {
         return solicitacaoRepository.findByPontoColeta_IdOrderByDataSolicitacaoDesc(pontoColetaId)
@@ -174,6 +165,15 @@ public class SolicitacaoService {
     // Só o dono ou um administrador pode excluir
     public void delete(Long id, UsuarioResponse usuario) {
         solicitacaoRepository.delete(buscarComAcesso(id, usuario));
+    }
+
+    // A árvore recebe apenas os pedidos do usuário antes da listagem ou busca.
+    private ArvoreSolicitacao treeMap(Long usuarioId) {
+        ArvoreSolicitacao arvore = new ArvoreSolicitacao();
+        for (Solicitacao solicitacao : solicitacaoRepository.findByUsuario_IdOrderByDataSolicitacaoDesc(usuarioId)) {
+            arvore.inserir(solicitacao);
+        }
+        return arvore;
     }
 
     private Solicitacao buscarComAcesso(Long id, UsuarioResponse usuario) {
