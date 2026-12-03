@@ -12,8 +12,8 @@ Registrado em 03/12/2026 a partir da revisão do código e do enunciado geral do
 ## 2. Validação e reserva na abertura do pedido
 
 - [x] Validar na API se o ponto está ativo, se a data informada é válida, se uma coleta tem endereço e se há pelo menos um resíduo disponível do próprio cidadão. Reaproveitar a verificação de dono existente.
-- [ ] Gravar o pedido, os itens e a reserva dos resíduos na mesma transação. Impedir que dois pedidos simultâneos reservem o mesmo resíduo.
-- [ ] Confirmar que uma abertura válida reserva os resíduos e que uma tentativa rejeitada não deixa pedido nem reserva parcial.
+- [x] Gravar o pedido, os itens e a reserva dos resíduos na mesma transação. A trigger no Supabase bloqueia a linha do resíduo para impedir uma segunda reserva simultânea.
+- [ ] Demonstrar uma abertura válida e uma rejeição de reserva concorrente usando duas conexões.
 
 ## 3. Operador por ponto de coleta
 
@@ -24,9 +24,11 @@ Registrado em 03/12/2026 a partir da revisão do código e do enunciado geral do
 
 ## 4. Agendamento, conclusão, cancelamento e histórico
 
-- [ ] Adicionar ações na API e no JavaFX para agendar, concluir e cancelar. Implementar o fluxo `PENDENTE → AGENDADA → CONCLUIDA`, com cancelamento antes da conclusão. Usar cancelamento no lugar da exclusão pela tela.
-- [ ] Em cada mudança, gravar o histórico e atualizar os resíduos na mesma transação. Concluir marca os resíduos como descartados e cancelar libera os resíduos reservados.
-- [ ] Confirmar que a tela mostra a situação e o histórico, que um pedido concluído ou cancelado não muda mais e que o cancelamento permite usar o resíduo em outro pedido.
+- [x] Adicionar ações na API e no JavaFX para agendar, concluir e cancelar. Implementar o fluxo `PENDENTE → AGENDADA → CONCLUIDA`, com cancelamento antes da conclusão. Usar cancelamento no lugar da exclusão pela tela.
+- [x] Gravar o histórico e atualizar os resíduos na mesma transação. Concluir marca os resíduos como descartados e cancelar libera os resíduos reservados.
+- [x] Verificar no backend com Supabase as transições, o histórico, as permissões e o reaproveitamento do resíduo após cancelamento.
+- [x] Verificar em uma janela JavaFX os botões por perfil, as três ações HTTP e a atualização da situação e do histórico, com servidor de teste local.
+- [ ] Demonstrar o fluxo completo do JavaFX até o Supabase em uma única execução.
 
 ## Referências
 

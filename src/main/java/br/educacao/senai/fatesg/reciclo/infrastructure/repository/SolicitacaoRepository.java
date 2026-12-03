@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Solicitacao> findForUpdateById(Long id);
+
     Optional<Solicitacao> findByIdAndUsuario_Id(Long id, Long usuarioId);
 
     Optional<Solicitacao> findByIdAndPontoColeta_Id(Long id, Long pontoColetaId);

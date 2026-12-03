@@ -91,9 +91,20 @@ public class SolicitacaoController {
         return service.update(id, request, usuario);
     }
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id, @RequestAttribute(USUARIO) UsuarioResponse usuario) {
-        service.delete(id, usuario);
+    @PostMapping("/{id}/agendar")
+    public SolicitacaoResponse agendar(@PathVariable Long id,
+                                       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataAgendada,
+                                       @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.agendar(id, dataAgendada, usuario);
+    }
+
+    @PostMapping("/{id}/concluir")
+    public SolicitacaoResponse concluir(@PathVariable Long id, @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.concluir(id, usuario);
+    }
+
+    @PostMapping("/{id}/cancelar")
+    public SolicitacaoResponse cancelar(@PathVariable Long id, @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.cancelar(id, usuario);
     }
 }

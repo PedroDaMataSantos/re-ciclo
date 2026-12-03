@@ -69,9 +69,12 @@ public class SolicitacaoService {
     }
 
 
-    // Só o dono ou um administrador pode atualizar
+    // Só solicitações pendentes podem ter os dados alterados
     public SolicitacaoResponse update(Long id, SolicitacaoRequest request, UsuarioResponse usuario) {
-        Solicitacao solicitacao = buscarComAcesso(id, usuario);
+        Solicitacao solicitacao = bloquearComAcesso(id, usuario);
+        if (solicitacao.getStatus() != StatusSolicitacao.PENDENTE) {
+            throw new BusinessConflictException("Só é possível editar solicitações pendentes.");
+        }
 
         if (usuario.tipoUsuario() == TipoUsuario.OPERADOR
                 && !usuario.pontoColetaId().equals(request.pontoColetaId())) {
@@ -172,12 +175,41 @@ public class SolicitacaoService {
                 .toList();
     }
 
-    // Só o dono ou um administrador pode excluir
-    public void delete(Long id, UsuarioResponse usuario) {
-        if (usuario.tipoUsuario() == TipoUsuario.OPERADOR) {
-            throw new AccessLevelException("O operador não pode excluir solicitações.");
+    public SolicitacaoResponse agendar(Long id, LocalDate dataAgendada, UsuarioResponse usuario) {
+        exigirAtendimento(usuario);
+        Solicitacao solicitacao = bloquearComAcesso(id, usuario);
+        if (solicitacao.getStatus() != StatusSolicitacao.PENDENTE) {
+            throw new BusinessConflictException("Só é possível agendar solicitações pendentes.");
         }
-        solicitacaoRepository.delete(buscarComAcesso(id, usuario));
+        if (dataAgendada == null || dataAgendada.isBefore(LocalDate.now())) {
+            throw new BusinessConflictException("Informe uma data de agendamento a partir de hoje.");
+        }
+
+        solicitacao.setDataAgendada(dataAgendada);
+        solicitacao.setStatus(StatusSolicitacao.AGENDADA);
+        return toResponse(solicitacaoRepository.saveAndFlush(solicitacao));
+    }
+
+    public SolicitacaoResponse concluir(Long id, UsuarioResponse usuario) {
+        exigirAtendimento(usuario);
+        Solicitacao solicitacao = bloquearComAcesso(id, usuario);
+        if (solicitacao.getStatus() != StatusSolicitacao.AGENDADA) {
+            throw new BusinessConflictException("Só é possível concluir solicitações agendadas.");
+        }
+
+        solicitacao.setStatus(StatusSolicitacao.CONCLUIDA);
+        return toResponse(solicitacaoRepository.saveAndFlush(solicitacao));
+    }
+
+    public SolicitacaoResponse cancelar(Long id, UsuarioResponse usuario) {
+        Solicitacao solicitacao = bloquearComAcesso(id, usuario);
+        if (solicitacao.getStatus() != StatusSolicitacao.PENDENTE
+                && solicitacao.getStatus() != StatusSolicitacao.AGENDADA) {
+            throw new BusinessConflictException("Só é possível cancelar solicitações pendentes ou agendadas.");
+        }
+
+        solicitacao.setStatus(StatusSolicitacao.CANCELADA);
+        return toResponse(solicitacaoRepository.saveAndFlush(solicitacao));
     }
 
     // A árvore recebe apenas os pedidos do usuário antes da listagem ou busca.
@@ -200,6 +232,28 @@ public class SolicitacaoService {
         }
         return solicitacaoRepository.findByIdAndUsuario_Id(id, usuario.id())
                 .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+    }
+
+    // A trava mantém a conferência do pedido e a mudança de status na mesma transação.
+    private Solicitacao bloquearComAcesso(Long id, UsuarioResponse usuario) {
+        Solicitacao solicitacao = solicitacaoRepository.findForUpdateById(id)
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+
+        boolean temAcesso = switch (usuario.tipoUsuario()) {
+            case ADMIN -> true;
+            case OPERADOR -> solicitacao.getPontoColeta().getId().equals(pontoDoOperador(usuario));
+            case CIDADAO -> solicitacao.getUsuario().getId().equals(usuario.id());
+        };
+        if (!temAcesso) {
+            throw new NotFoundException("Solicitação não encontrada");
+        }
+        return solicitacao;
+    }
+
+    private void exigirAtendimento(UsuarioResponse usuario) {
+        if (usuario.tipoUsuario() != TipoUsuario.OPERADOR && usuario.tipoUsuario() != TipoUsuario.ADMIN) {
+            throw new AccessLevelException("Apenas operadores e administradores podem agendar ou concluir solicitações.");
+        }
     }
 
     private Long pontoDoOperador(UsuarioResponse usuario) {

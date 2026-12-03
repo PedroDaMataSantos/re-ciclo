@@ -83,9 +83,6 @@ public final class SolicitacoesView extends VBox {
         if (staff) {
             table.getColumns().add(Tables.text("Usuário", 80, s -> "#" + s.usuarioId()));
         }
-        if (!"OPERADOR".equals(user.tipoUsuario())) {
-            table.getColumns().add(Tables.actions(110, null, this::delete));
-        }
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, now) -> showDetail(now));
 
         TextField numeroPedido = Ui.input("Número do pedido");
@@ -147,9 +144,14 @@ public final class SolicitacoesView extends VBox {
                                 ? AppContext.api().listarSolicitacoes()
                                 : AppContext.api().listarSolicitacoesDoUsuario(user.id()),
                         requests -> {
+                            Long idEmExibicao = selectedId;
                             rows.setAll(requests);
                             table.refresh();
-                            showDetail(table.getSelectionModel().getSelectedItem());
+                            Solicitacao atual = requests.stream()
+                                    .filter(pedido -> pedido.id().equals(idEmExibicao))
+                                    .findFirst()
+                                    .orElse(null);
+                            showDetail(atual);
                             if (openFormOnLoad) {
                                 openFormOnLoad = false;
                                 openForm();
@@ -187,6 +189,7 @@ public final class SolicitacoesView extends VBox {
         detail.getChildren().setAll(
                 Ui.text("Solicitação #" + request.id(), "h3"), chip, info,
                 Ui.text("Carregando…", "muted"));
+        HBox acoes = acoesDaSolicitacao(request);
 
         Long id = request.id();
         Tasks.run(() -> new Detail(AppContext.api().listarItens(id), AppContext.api().listarHistorico(id)),
@@ -196,6 +199,7 @@ public final class SolicitacoesView extends VBox {
                     }
                     detail.getChildren().setAll(
                             Ui.text("Solicitação #" + id, "h3"), chip, info,
+                            acoes,
                             Ui.text("Resíduos", "field-label"), itemsList(loaded.items()),
                             Ui.text("Histórico", "field-label"), historyList(loaded.history()));
                 },
@@ -231,15 +235,53 @@ public final class SolicitacoesView extends VBox {
 
     // ---- ações -------------------------------------------------------------------------------
 
-    private void delete(Solicitacao request) {
-        if (!Dialogs.confirm("Excluir solicitação?",
-                "A solicitação #" + request.id() + " e seu histórico serão removidos. Isso não pode ser desfeito.", "Excluir", true)) {
-            return;
+    private HBox acoesDaSolicitacao(Solicitacao pedido) {
+        HBox acoes = new HBox(8);
+        boolean pendente = "PENDENTE".equals(pedido.status());
+        boolean agendada = "AGENDADA".equals(pedido.status());
+        if (staff && pendente) {
+            acoes.getChildren().add(Ui.button("Agendar", "btn-primary", () -> agendar(pedido)));
         }
-        Tasks.runVoid(() -> AppContext.api().excluirSolicitacao(request.id()), () -> {
-            Toast.show("Solicitação excluída.", false);
-            reload();
-        }, this::fail);
+        if (staff && agendada) {
+            acoes.getChildren().add(Ui.button("Concluir", "btn-primary", () -> concluir(pedido)));
+        }
+        if (pendente || agendada) {
+            acoes.getChildren().add(Ui.button("Cancelar pedido", "btn-secondary", () -> cancelar(pedido)));
+        }
+        acoes.setVisible(!acoes.getChildren().isEmpty());
+        acoes.setManaged(acoes.isVisible());
+        return acoes;
+    }
+
+    private void agendar(Solicitacao pedido) {
+        DatePicker data = new DatePicker(Fmt.parseDate(pedido.dataAgendada()).orElse(null));
+        data.setEditable(false);
+        Dialogs.form("Agendar solicitação #" + pedido.id(), "Agendar", Ui.field("Data agendada", data),
+                () -> data.getValue() == null || data.getValue().isBefore(LocalDate.now())
+                        ? "Escolha uma data a partir de hoje." : null,
+                () -> Tasks.run(() -> AppContext.api().agendarSolicitacao(pedido.id(), data.getValue()),
+                        atualizada -> mostrarMudanca("Solicitação agendada."), this::fail));
+    }
+
+    private void concluir(Solicitacao pedido) {
+        if (Dialogs.confirm("Concluir solicitação?",
+                "Os resíduos do pedido #" + pedido.id() + " serão marcados como descartados.", "Concluir", false)) {
+            Tasks.run(() -> AppContext.api().concluirSolicitacao(pedido.id()),
+                    atualizada -> mostrarMudanca("Solicitação concluída."), this::fail);
+        }
+    }
+
+    private void cancelar(Solicitacao pedido) {
+        if (Dialogs.confirm("Cancelar solicitação?",
+                "Os resíduos do pedido #" + pedido.id() + " voltarão a ficar disponíveis.", "Cancelar pedido", true)) {
+            Tasks.run(() -> AppContext.api().cancelarSolicitacao(pedido.id()),
+                    atualizada -> mostrarMudanca("Solicitação cancelada."), this::fail);
+        }
+    }
+
+    private void mostrarMudanca(String mensagem) {
+        Toast.show(mensagem, false);
+        reload();
     }
 
     private void openForm() {

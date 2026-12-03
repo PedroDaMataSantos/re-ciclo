@@ -189,8 +189,18 @@ public final class HttpRecicloApi implements RecicloApi {
     }
 
     @Override
-    public void excluirSolicitacao(Long id) {
-        call("DELETE", "/solicitacao/" + id, null, null);
+    public Solicitacao agendarSolicitacao(Long id, LocalDate dataAgendada) {
+        return call("POST", "/solicitacao/" + id + "/agendar?dataAgendada=" + dataAgendada, null, T_SOLICITACAO);
+    }
+
+    @Override
+    public Solicitacao concluirSolicitacao(Long id) {
+        return call("POST", "/solicitacao/" + id + "/concluir", null, T_SOLICITACAO);
+    }
+
+    @Override
+    public Solicitacao cancelarSolicitacao(Long id) {
+        return call("POST", "/solicitacao/" + id + "/cancelar", null, T_SOLICITACAO);
     }
 
     @Override

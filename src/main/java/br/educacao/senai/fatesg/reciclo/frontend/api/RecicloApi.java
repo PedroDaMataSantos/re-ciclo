@@ -55,7 +55,11 @@ public interface RecicloApi {
     Solicitacao criarSolicitacao(Long usuarioId, Long pontoColetaId, String tipoSolicitacao, LocalDate dataAgendada,
                                  String enderecoColeta, String observacao, List<Long> residuoIds);
 
-    void excluirSolicitacao(Long id);
+    Solicitacao agendarSolicitacao(Long id, LocalDate dataAgendada);
+
+    Solicitacao concluirSolicitacao(Long id);
+
+    Solicitacao cancelarSolicitacao(Long id);
 
     List<ItemSolicitacao> listarItens(Long solicitacaoId);
 
