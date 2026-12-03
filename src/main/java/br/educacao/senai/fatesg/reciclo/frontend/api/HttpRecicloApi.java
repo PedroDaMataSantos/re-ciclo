@@ -143,7 +143,7 @@ public final class HttpRecicloApi implements RecicloApi {
 
     @Override
     public List<Residuo> listarResiduosDoUsuario(Long usuarioId) {
-        return call("GET", "/residuo/usuario?usuarioId=" + usuarioId, null, T_RESIDUOS);
+        return call("GET", "/residuo/usuario", null, T_RESIDUOS);
     }
 
     @Override
@@ -152,7 +152,7 @@ public final class HttpRecicloApi implements RecicloApi {
         Map<String, Object> b = body("categoriaId", categoriaId, "nome", nome, "descricao", descricao,
                 "quantidade", quantidade, "pesoKg", pesoKg);
         return id == null
-                ? call("POST", "/residuo?usuarioId=" + usuarioId, b, T_RESIDUO)
+                ? call("POST", "/residuo", b, T_RESIDUO)
                 : call("PUT", "/residuo/" + id, b, T_RESIDUO);
     }
 

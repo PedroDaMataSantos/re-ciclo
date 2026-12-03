@@ -30,6 +30,7 @@ public class PermissaoConfig implements WebMvcConfigurer, HandlerInterceptor {
         registry.addInterceptor(this).addPathPatterns(
                 "/reciclo/categoria", "/reciclo/categoria/**",
                 "/reciclo/ponto-coleta", "/reciclo/ponto-coleta/**",
+                "/reciclo/residuo", "/reciclo/residuo/**",
                 "/reciclo/solicitacao", "/reciclo/solicitacao/**",
                 "/reciclo/item-solicitacao", "/reciclo/item-solicitacao/**",
                 "/reciclo/historico-status", "/reciclo/historico-status/**",
