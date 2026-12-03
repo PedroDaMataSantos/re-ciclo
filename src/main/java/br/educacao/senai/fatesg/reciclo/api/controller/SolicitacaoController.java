@@ -2,6 +2,7 @@ package br.educacao.senai.fatesg.reciclo.api.controller;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.request.SolicitacaoRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.SolicitacaoResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.service.SolicitacaoService;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.StatusSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoSolicitacao;
@@ -11,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+
+import static br.educacao.senai.fatesg.reciclo.infrastructure.config.PermissaoConfig.USUARIO;
 
 @RestController
 @RequestMapping("/reciclo/solicitacao")
@@ -24,8 +27,8 @@ public class SolicitacaoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SolicitacaoResponse create(@RequestParam Long usuarioId, @RequestBody SolicitacaoRequest request) {
-        return service.create(usuarioId, request);
+    public SolicitacaoResponse create(@RequestBody SolicitacaoRequest request, @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.create(usuario, request);
     }
 
     @GetMapping
@@ -34,13 +37,13 @@ public class SolicitacaoController {
     }
 
     @GetMapping("/{id}")
-    public SolicitacaoResponse findById(@PathVariable Long id) {
-        return service.findById(id);
+    public SolicitacaoResponse findById(@PathVariable Long id, @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.findById(id, usuario);
     }
 
     @GetMapping("/usuario")
-    public List<SolicitacaoResponse> findByUsuarioId(@RequestParam Long usuarioId) {
-        return service.findByUsuarioId(usuarioId);
+    public List<SolicitacaoResponse> findByUsuarioId(@RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.findByUsuarioId(usuario.id());
     }
 
     @GetMapping("/ponto-coleta")
@@ -79,13 +82,14 @@ public class SolicitacaoController {
     }
 
     @PutMapping("/{id}")
-    public SolicitacaoResponse update(@PathVariable Long id, @RequestBody SolicitacaoRequest request) {
-        return service.update(id, request);
+    public SolicitacaoResponse update(@PathVariable Long id, @RequestBody SolicitacaoRequest request,
+                                      @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.update(id, request, usuario);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    public void delete(@PathVariable Long id, @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        service.delete(id, usuario);
     }
 }

@@ -1,20 +1,26 @@
 package br.educacao.senai.fatesg.reciclo.api.controller;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.response.HistoricoStatusResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.service.HistoricoStatusService;
+import br.educacao.senai.fatesg.reciclo.application.service.SolicitacaoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static br.educacao.senai.fatesg.reciclo.infrastructure.config.PermissaoConfig.USUARIO;
 
 @RestController
 @RequestMapping("/reciclo/historico-status")
 public class HistoricoStatusController {
 
     private final HistoricoStatusService service;
+    private final SolicitacaoService solicitacaoService;
 
-    public HistoricoStatusController(HistoricoStatusService service) {
+    public HistoricoStatusController(HistoricoStatusService service, SolicitacaoService solicitacaoService) {
         this.service = service;
+        this.solicitacaoService = solicitacaoService;
     }
 
     @PostMapping
@@ -37,7 +43,9 @@ public class HistoricoStatusController {
     }
 
     @GetMapping("/solicitacao")
-    public List<HistoricoStatusResponse> findBySolicitacaoId(@RequestParam Long solicitacaoId) {
+    public List<HistoricoStatusResponse> findBySolicitacaoId(@RequestParam Long solicitacaoId,
+                                                                 @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        solicitacaoService.verificarAcesso(solicitacaoId, usuario);
         return service.findBySolicitacaoId(solicitacaoId);
     }
 

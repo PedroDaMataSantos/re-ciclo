@@ -1,5 +1,6 @@
 package br.educacao.senai.fatesg.reciclo.infrastructure;
 
+import br.educacao.senai.fatesg.reciclo.application.exception.AccessLevelException;
 import br.educacao.senai.fatesg.reciclo.application.exception.BusinessConflictException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,11 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(AccessLevelException.class)
+    public ResponseEntity<Map<String, Object>> handleAccessLevel(AccessLevelException ex) {
+        return build(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleNotFound(NotFoundException ex) {

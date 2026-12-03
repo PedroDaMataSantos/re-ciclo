@@ -2,11 +2,14 @@ package br.educacao.senai.fatesg.reciclo.api.controller;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.request.CategoriaRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.CategoriaResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.service.CategoriaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static br.educacao.senai.fatesg.reciclo.infrastructure.config.PermissaoConfig.USUARIO;
 
 @RestController
 @RequestMapping("/reciclo/categoria")
@@ -20,8 +23,8 @@ public class CategoriaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CategoriaResponse create(@RequestBody CategoriaRequest request) {
-        return service.create(request);
+    public CategoriaResponse create(@RequestBody CategoriaRequest request, @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.create(request, usuario.tipoUsuario());
     }
 
     @GetMapping
@@ -40,13 +43,14 @@ public class CategoriaController {
     }
 
     @PutMapping("/{id}")
-    public CategoriaResponse update(@PathVariable Long id, @RequestBody CategoriaRequest request) {
-        return service.update(id, request);
+    public CategoriaResponse update(@PathVariable Long id, @RequestBody CategoriaRequest request,
+                                    @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        return service.update(id, request, usuario.tipoUsuario());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    public void delete(@PathVariable Long id, @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        service.delete(id, usuario.tipoUsuario());
     }
 }

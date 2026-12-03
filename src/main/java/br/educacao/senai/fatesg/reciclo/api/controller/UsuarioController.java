@@ -3,6 +3,7 @@ package br.educacao.senai.fatesg.reciclo.api.controller;
 import br.educacao.senai.fatesg.reciclo.application.dto.request.UsuarioRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.request.LoginRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
+import br.educacao.senai.fatesg.reciclo.application.exception.AccessLevelException;
 import br.educacao.senai.fatesg.reciclo.application.service.UsuarioService;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
 import org.springframework.http.HttpStatus;
@@ -10,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static br.educacao.senai.fatesg.reciclo.infrastructure.config.PermissaoConfig.USUARIO;
 
 @RestController
 @RequestMapping("/reciclo/usuario")
@@ -71,7 +74,11 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
-    public UsuarioResponse update(@PathVariable Long id, @RequestBody UsuarioRequest request) {
+    public UsuarioResponse update(@PathVariable Long id, @RequestBody UsuarioRequest request,
+                                  @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        if (!id.equals(usuario.id()) && usuario.tipoUsuario() != TipoUsuario.ADMIN) {
+            throw new AccessLevelException("Apenas administradores podem alterar dados de outro usuário.");
+        }
         return service.update(id, request);
     }
 

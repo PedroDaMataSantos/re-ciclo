@@ -2,9 +2,11 @@ package br.educacao.senai.fatesg.reciclo.application.service;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.request.CategoriaRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.CategoriaResponse;
+import br.educacao.senai.fatesg.reciclo.application.exception.AccessLevelException;
 import br.educacao.senai.fatesg.reciclo.application.exception.BusinessConflictException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Categoria;
+import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.CategoriaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +22,9 @@ public class CategoriaService {
         this.categoriaRepository = categoriaRepository;
     }
 
-    public CategoriaResponse create(CategoriaRequest request) {
+    //So administradores podem criar
+    public CategoriaResponse create(CategoriaRequest request, TipoUsuario perfil) {
+        exigirAdministrador(perfil);
         if (categoriaRepository.existsByNome(request.nome())) {
             throw new BusinessConflictException("Categoria já cadastrada");
         }
@@ -29,7 +33,9 @@ public class CategoriaService {
         return toResponse(categoriaRepository.save(categoria));
     }
 
-    public CategoriaResponse update(Long id, CategoriaRequest request) {
+    //So administradores podem atualizar
+    public CategoriaResponse update(Long id, CategoriaRequest request, TipoUsuario perfil) {
+        exigirAdministrador(perfil);
         Categoria categoria = categoriaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Categoria não encontrada"));
 
@@ -62,11 +68,19 @@ public class CategoriaService {
                 .toList();
     }
 
-    public void delete(Long id) {
+    //So administradores podem deletar
+    public void delete(Long id, TipoUsuario perfil) {
+        exigirAdministrador(perfil);
         if (!categoriaRepository.existsById(id)) {
             throw new NotFoundException("Categoria não encontrada");
         }
         categoriaRepository.deleteById(id);
+    }
+
+    private void exigirAdministrador(TipoUsuario perfil) {
+        if (perfil != TipoUsuario.ADMIN) {
+            throw new AccessLevelException("Apenas administradores podem alterar categorias.");
+        }
     }
 
     private Categoria toEntity(CategoriaRequest request) {

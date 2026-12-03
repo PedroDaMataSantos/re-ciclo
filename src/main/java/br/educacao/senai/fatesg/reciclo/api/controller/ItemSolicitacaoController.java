@@ -1,20 +1,26 @@
 package br.educacao.senai.fatesg.reciclo.api.controller;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.response.ItemSolicitacaoResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
 import br.educacao.senai.fatesg.reciclo.application.service.ItemSolicitacaoService;
+import br.educacao.senai.fatesg.reciclo.application.service.SolicitacaoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static br.educacao.senai.fatesg.reciclo.infrastructure.config.PermissaoConfig.USUARIO;
 
 @RestController
 @RequestMapping("/reciclo/item-solicitacao")
 public class ItemSolicitacaoController {
 
     private final ItemSolicitacaoService service;
+    private final SolicitacaoService solicitacaoService;
 
-    public ItemSolicitacaoController(ItemSolicitacaoService service) {
+    public ItemSolicitacaoController(ItemSolicitacaoService service, SolicitacaoService solicitacaoService) {
         this.service = service;
+        this.solicitacaoService = solicitacaoService;
     }
 
     @PostMapping
@@ -34,7 +40,9 @@ public class ItemSolicitacaoController {
     }
 
     @GetMapping("/solicitacao")
-    public List<ItemSolicitacaoResponse> findBySolicitacaoId(@RequestParam Long solicitacaoId) {
+    public List<ItemSolicitacaoResponse> findBySolicitacaoId(@RequestParam Long solicitacaoId,
+                                                                 @RequestAttribute(USUARIO) UsuarioResponse usuario) {
+        solicitacaoService.verificarAcesso(solicitacaoId, usuario);
         return service.findBySolicitacaoId(solicitacaoId);
     }
 

@@ -2,6 +2,8 @@ package br.educacao.senai.fatesg.reciclo.application.service;
 
 import br.educacao.senai.fatesg.reciclo.application.dto.request.SolicitacaoRequest;
 import br.educacao.senai.fatesg.reciclo.application.dto.response.SolicitacaoResponse;
+import br.educacao.senai.fatesg.reciclo.application.dto.response.UsuarioResponse;
+import br.educacao.senai.fatesg.reciclo.application.exception.AccessLevelException;
 import br.educacao.senai.fatesg.reciclo.application.exception.NotFoundException;
 import br.educacao.senai.fatesg.reciclo.domain.entity.ItemSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.entity.PontoColeta;
@@ -10,6 +12,7 @@ import br.educacao.senai.fatesg.reciclo.domain.entity.Solicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.entity.Usuario;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.StatusSolicitacao;
 import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoSolicitacao;
+import br.educacao.senai.fatesg.reciclo.domain.enumeration.TipoUsuario;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.ItemSolicitacaoRepository;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.PontoColetaRepository;
 import br.educacao.senai.fatesg.reciclo.infrastructure.repository.ResiduoRepository;
@@ -40,15 +43,21 @@ public class SolicitacaoService {
         this.itemSolicitacaoRepository = itemSolicitacaoRepository;
     }
 
-    public SolicitacaoResponse create(Long usuarioId, SolicitacaoRequest request) {
+    // Só cidadãos podem criar solicitações
+    public SolicitacaoResponse create(UsuarioResponse solicitante, SolicitacaoRequest request) {
+        if (solicitante.tipoUsuario() != TipoUsuario.CIDADAO) {
+            throw new AccessLevelException("Apenas cidadãos podem criar solicitações.");
+        }
+        Long usuarioId = solicitante.id();
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
         PontoColeta pontoColeta = buscarPontoColeta(request.pontoColetaId());
         Solicitacao solicitacao = solicitacaoRepository.save(toEntity(request, usuario, pontoColeta));
 
         if (request.residuoIds() != null) {
+            // Só aceita resíduos do próprio cidadão
             for (Long residuoId : request.residuoIds()) {
-                Residuo residuo = residuoRepository.findById(residuoId)
+                Residuo residuo = residuoRepository.findByIdAndUsuario_Id(residuoId, usuarioId)
                         .orElseThrow(() -> new NotFoundException("Resíduo não encontrado"));
                 itemSolicitacaoRepository.save(new ItemSolicitacao(solicitacao, residuo));
             }
@@ -57,9 +66,9 @@ public class SolicitacaoService {
         return toResponse(solicitacao);
     }
 
-    public SolicitacaoResponse update(Long id, SolicitacaoRequest request) {
-        Solicitacao solicitacao = solicitacaoRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
+    // Só o dono ou um administrador pode atualizar
+    public SolicitacaoResponse update(Long id, SolicitacaoRequest request, UsuarioResponse usuario) {
+        Solicitacao solicitacao = buscarComAcesso(id, usuario);
 
         solicitacao.setPontoColeta(buscarPontoColeta(request.pontoColetaId()));
         solicitacao.setTipoSolicitacao(request.tipoSolicitacao());
@@ -70,11 +79,16 @@ public class SolicitacaoService {
         return toResponse(solicitacaoRepository.save(solicitacao));
     }
 
+    // Só o dono ou um administrador pode consultar pelo ID
     @Transactional(readOnly = true)
-    public SolicitacaoResponse findById(Long id) {
-        Solicitacao solicitacao = solicitacaoRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
-        return toResponse(solicitacao);
+    public SolicitacaoResponse findById(Long id, UsuarioResponse usuario) {
+        return toResponse(buscarComAcesso(id, usuario));
+    }
+
+    // Confere o acesso antes de listar os itens ou o histórico
+    @Transactional(readOnly = true)
+    public void verificarAcesso(Long id, UsuarioResponse usuario) {
+        buscarComAcesso(id, usuario);
     }
 
     @Transactional(readOnly = true)
@@ -141,11 +155,18 @@ public class SolicitacaoService {
                 .toList();
     }
 
-    public void delete(Long id) {
-        if (!solicitacaoRepository.existsById(id)) {
-            throw new NotFoundException("Solicitação não encontrada");
+    // Só o dono ou um administrador pode excluir
+    public void delete(Long id, UsuarioResponse usuario) {
+        solicitacaoRepository.delete(buscarComAcesso(id, usuario));
+    }
+
+    private Solicitacao buscarComAcesso(Long id, UsuarioResponse usuario) {
+        if (usuario.tipoUsuario() == TipoUsuario.ADMIN) {
+            return solicitacaoRepository.findById(id)
+                    .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
         }
-        solicitacaoRepository.deleteById(id);
+        return solicitacaoRepository.findByIdAndUsuario_Id(id, usuario.id())
+                .orElseThrow(() -> new NotFoundException("Solicitação não encontrada"));
     }
 
     private PontoColeta buscarPontoColeta(Long id) {
