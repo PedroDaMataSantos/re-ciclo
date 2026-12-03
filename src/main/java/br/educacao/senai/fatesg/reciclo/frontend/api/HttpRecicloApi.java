@@ -16,7 +16,6 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -55,11 +54,7 @@ public final class HttpRecicloApi implements RecicloApi {
     private static final TypeReference<List<HistoricoStatus>> T_HISTORICO = new TypeReference<List<HistoricoStatus>>() {
     };
 
-    private final CookieManager cookies = new CookieManager();
-    private final HttpClient http = HttpClient.newBuilder()
-            .cookieHandler(cookies)
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private final ObjectMapper json = JsonMapper.builder()
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
@@ -82,14 +77,8 @@ public final class HttpRecicloApi implements RecicloApi {
     }
 
     @Override
-    public void logout() {
-        call("POST", "/usuario/logout", null, null);
-        cookies.getCookieStore().removeAll();
-    }
-
-    @Override
     public Usuario atualizarUsuario(Long id, String nome, String email, String telefone) {
-        return call("PUT", "/usuario/me", body("nome", nome, "email", email, "telefone", telefone), T_USUARIO);
+        return call("PUT", "/usuario/" + id, body("nome", nome, "email", email, "senha", null, "telefone", telefone), T_USUARIO);
     }
 
     // ---- categorias --------------------------------------------------------------------------

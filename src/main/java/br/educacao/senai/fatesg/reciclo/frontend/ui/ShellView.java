@@ -86,16 +86,9 @@ public final class ShellView extends HBox {
         Usuario current = AppContext.user();
         Label role = Ui.text(Fmt.label(current == null ? null : current.tipoUsuario()), "chip", "chip-brand");
 
-        Button exit = Ui.button("Sair", "btn-ghost");
-        exit.setOnAction(event -> {
-            exit.setDisable(true);
-            Tasks.runVoid(AppContext.api()::logout, () -> {
-                AppContext.setUser(null);
-                Navigator.showLogin();
-            }, message -> {
-                exit.setDisable(false);
-                Toast.show(message, true);
-            });
+        Button exit = Ui.button("Sair", "btn-ghost", () -> {
+            AppContext.setUser(null);
+            Navigator.showLogin();
         });
         exit.setMaxWidth(Double.MAX_VALUE);
 

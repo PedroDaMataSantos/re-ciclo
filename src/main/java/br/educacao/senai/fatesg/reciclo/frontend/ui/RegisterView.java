@@ -45,8 +45,9 @@ public final class RegisterView extends AuthLayout {
             submit.setText("Criando conta…");
             Tasks.run(() -> AppContext.auth().register(name.getText(), email.getText(), password.getText(), phone.getText()),
                     user -> {
-                        Navigator.showLogin();
-                        Toast.show("Conta criada. Entre com seu e-mail e senha.", false);
+                        AppContext.setUser(user);
+                        Navigator.showShell();
+                        Toast.show("Conta criada. Bem-vindo(a), " + firstName(user.nome()) + ".", false);
                     },
                     message -> {
                         submit.setDisable(false);
@@ -93,4 +94,9 @@ public final class RegisterView extends AuthLayout {
         return null;
     }
 
+    private static String firstName(String fullName) {
+        String trimmed = fullName == null ? "" : fullName.trim();
+        int space = trimmed.indexOf(' ');
+        return space > 0 ? trimmed.substring(0, space) : trimmed;
+    }
 }
