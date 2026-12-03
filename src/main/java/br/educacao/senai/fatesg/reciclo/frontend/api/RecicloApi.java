@@ -19,6 +19,10 @@ public interface RecicloApi {
 
     Usuario login(String email, String senha);
 
+    default void limparCredenciais() {
+        // O modo demo não precisa guardar credenciais HTTP.
+    }
+
     Usuario atualizarUsuario(Long id, String nome, String email, String telefone);
 
     List<Categoria> listarCategorias();

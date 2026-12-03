@@ -23,6 +23,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +60,7 @@ public final class HttpRecicloApi implements RecicloApi {
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
     private final String baseUrl;
+    private volatile String autorizacao;
 
     public HttpRecicloApi(String baseUrl) {
         this.baseUrl = baseUrl;
@@ -73,12 +75,26 @@ public final class HttpRecicloApi implements RecicloApi {
 
     @Override
     public Usuario login(String email, String senha) {
-        return call("POST", "/usuario/login", body("email", email, "senha", senha), T_USUARIO);
+        limparCredenciais();
+        Usuario usuario = call("POST", "/usuario/login", body("email", email, "senha", senha), T_USUARIO);
+        autorizacao = codificarCredenciais(usuario.email(), senha);
+        return usuario;
+    }
+
+    @Override
+    public void limparCredenciais() {
+        autorizacao = null;
     }
 
     @Override
     public Usuario atualizarUsuario(Long id, String nome, String email, String telefone) {
-        return call("PUT", "/usuario/" + id, body("nome", nome, "email", email, "senha", null, "telefone", telefone), T_USUARIO);
+        String credencialAnterior = autorizacao;
+        Usuario usuario = call("PUT", "/usuario/" + id, body("nome", nome, "email", email, "telefone", telefone), T_USUARIO);
+        if (credencialAnterior != null && credencialAnterior.equals(autorizacao)) {
+            String dados = new String(Base64.getDecoder().decode(credencialAnterior.substring(6)), StandardCharsets.UTF_8);
+            autorizacao = codificarCredenciais(usuario.email(), dados.substring(dados.indexOf(':') + 1));
+        }
+        return usuario;
     }
 
     // ---- categorias --------------------------------------------------------------------------
@@ -154,7 +170,7 @@ public final class HttpRecicloApi implements RecicloApi {
 
     @Override
     public List<Solicitacao> listarSolicitacoesDoUsuario(Long usuarioId) {
-        return call("GET", "/solicitacao/usuario?usuarioId=" + usuarioId, null, T_SOLICITACOES);
+        return call("GET", "/solicitacao/usuario", null, T_SOLICITACOES);
     }
 
     @Override
@@ -164,7 +180,7 @@ public final class HttpRecicloApi implements RecicloApi {
         Map<String, Object> b = body("pontoColetaId", pontoColetaId, "tipoSolicitacao", tipoSolicitacao,
                 "dataAgendada", dataAgendada == null ? null : dataAgendada.toString(),
                 "enderecoColeta", enderecoColeta, "observacao", observacao, "residuoIds", residuoIds);
-        return call("POST", "/solicitacao?usuarioId=" + usuarioId, b, T_SOLICITACAO);
+        return call("POST", "/solicitacao", b, T_SOLICITACAO);
     }
 
     @Override
@@ -184,11 +200,19 @@ public final class HttpRecicloApi implements RecicloApi {
 
     // ---- infraestrutura ----------------------------------------------------------------------
 
+    private String codificarCredenciais(String email, String senha) {
+        return "Basic " + Base64.getEncoder().encodeToString((email + ":" + senha).getBytes(StandardCharsets.UTF_8));
+    }
+
     private <T> T call(String method, String path, Object payload, TypeReference<T> type) {
         try {
             HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(baseUrl + ROOT + path))
                     .timeout(Duration.ofSeconds(15))
                     .header("Accept", "application/json");
+            String credencial = autorizacao;
+            if (credencial != null) {
+                request.header("Authorization", credencial);
+            }
             if (payload != null) {
                 request.header("Content-Type", "application/json");
                 request.method(method, HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload)));

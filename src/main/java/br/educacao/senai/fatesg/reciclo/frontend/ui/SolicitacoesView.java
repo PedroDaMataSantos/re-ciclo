@@ -116,7 +116,7 @@ public final class SolicitacoesView extends VBox {
                 wastes = owned;
                 wasteNames.clear();
                 owned.forEach(r -> wasteNames.put(r.id(), r.nome()));
-                Tasks.run(() -> staff
+                Tasks.run(() -> "ADMIN".equals(user.tipoUsuario())
                                 ? AppContext.api().listarSolicitacoes()
                                 : AppContext.api().listarSolicitacoesDoUsuario(user.id()),
                         requests -> {

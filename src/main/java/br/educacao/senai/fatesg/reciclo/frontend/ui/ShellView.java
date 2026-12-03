@@ -49,7 +49,7 @@ public final class ShellView extends HBox {
         addNav(side, "residuos", "Meus resíduos");
         addNav(side, "solicitacoes", "Solicitações");
         addNav(side, "pontos", "Pontos de coleta");
-        if (AppContext.isStaff()) {
+        if ("ADMIN".equals(AppContext.user().tipoUsuario())) {
             addNav(side, "categorias", "Categorias");
         }
         addNav(side, "perfil", "Meu perfil");
@@ -87,6 +87,7 @@ public final class ShellView extends HBox {
         Label role = Ui.text(Fmt.label(current == null ? null : current.tipoUsuario()), "chip", "chip-brand");
 
         Button exit = Ui.button("Sair", "btn-ghost", () -> {
+            AppContext.api().limparCredenciais();
             AppContext.setUser(null);
             Navigator.showLogin();
         });
