@@ -6,4 +6,15 @@
 .project
 .settings/
 .env
+.env.*
+!.env.example
 /application-local.properties
+*.log
+*.class
+*.jar
+*.exe
+*.msi
+*.zip
+*.pdf
+Thumbs.db
+.DS_Store
