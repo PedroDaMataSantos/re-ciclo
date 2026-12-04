@@ -16,5 +16,16 @@
 *.msi
 *.zip
 *.pdf
+/Dockerfile
+/.dockerignore
+/docs/pendencias-implementacao-pi.md
+/AGENTS.md
+/.agents/
+/.agent/
+/.codex/
+/.claude/
+/.graphify
+/.graphify/
+/graphify-out/
 Thumbs.db
 .DS_Store
