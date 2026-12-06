@@ -36,7 +36,7 @@ Projeto Integrador do Grupo 04 de Engenharia de Software da Faculdade SENAI FATE
 - [Testes e evidências](docs/testes.md)
 - [Implantação e privacidade](docs/implantacao.md)
 - [Diagramas UML](docs/uml/)
-- Design de Software em [PDF](pdf/ReCiclo_Design_de_Software.pdf) e [DOCX](pdf/ReCiclo_Design_de_Software.docx)
+- [Design de Software em PDF](pdf/ReCiclo_Design_de_Software.pdf)
 - [Relatório de Banco de Dados II](pdf/BancoDeDadosII_Grupo04_ReCicloconfirmado.pdf)
 - [Relatório de Estrutura de Dados II](<pdf/Relatório Técnico - Estrutura de Dados II - Re-Ciclo - Revisado.pdf>)
 - [Relatório de Teoria da Computação](pdf/Teoria_da_Computacao_Relatorio_Tecnico_ReCiclo.pdf)
