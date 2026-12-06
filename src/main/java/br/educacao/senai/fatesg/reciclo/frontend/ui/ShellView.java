@@ -53,6 +53,7 @@ public final class ShellView extends HBox {
             addNav(side, "categorias", "Categorias");
         }
         addNav(side, "perfil", "Meu perfil");
+        addNav(side, "sobre", "Sobre o Re-Ciclo");
 
         side.getChildren().add(Ui.grow());
         side.getChildren().add(userBlock());
@@ -113,6 +114,7 @@ public final class ShellView extends HBox {
             case "pontos" -> new PontosView();
             case "categorias" -> new CategoriasView();
             case "perfil" -> new PerfilView();
+            case "sobre" -> new SobreView();
             default -> new DashboardView(nav);
         };
         content.getChildren().setAll(view);
