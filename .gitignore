@@ -16,6 +16,7 @@
 *.msi
 *.zip
 *.pdf
+!/pdf/*.pdf
 /Dockerfile
 /.dockerignore
 /docs/pendencias-implementacao-pi.md
